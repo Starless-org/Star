@@ -364,3 +364,22 @@ con el star instalado) no lo atrapa si ambas dicen lo mismo.
   `with:` de un job tienen una forma fija (`src/workflow-inputs.ts`).
 - **Un input desconocido es error** (la corrida no arranca); no poder leer el
   workflow es sólo aviso.
+
+## 28. `star lint changes`: lo que sólo cambia una release
+
+En Star Music, los agentes de quienes contribuían editaron varias veces la
+entrada de la 0.7.0 ya publicada en el changelog de la app, y la CI pasó: star
+revisaba mensajes, ramas y títulos, nunca qué archivos cambiaba un PR.
+
+- **Sólo una rama `release/<versión>`** cambia la versión de un manifiesto, los
+  archivos de `"star": { "releaseOnly": [...] }` y lo publicado de
+  `CHANGELOG.md`. `hotfix/…` tampoco: la versión la sube `star release`.
+- **De un manifiesto cuenta sólo el número**, leído con el mismo adaptador que
+  `star version`; agregar una dependencia no es de una release.
+- **Del changelog se compara todo menos `## [Sin publicar]`** (encabezado
+  incluido, para que agregarlo donde faltaba no cuente). Así se atrapa editar,
+  borrar o agregar una sección publicada sin entender el diff línea a línea.
+- **Contra el ancestro común**, no contra la base: si la base sacó una versión
+  mientras tanto, ese cambio no es de la rama.
+- **La CI es la que frena.** El hook `pre-push` corre la misma regla contra
+  `origin/<base>`, pero sólo existe en los clones con `star init hooks`.

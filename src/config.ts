@@ -24,6 +24,13 @@ export type Config = {
    * externos que no bloquean (el deploy de Vercel, por ejemplo).
    */
   ignoreChecks: string[];
+  /**
+   * Archivos que sólo cambia una rama `release/<versión>` (`star lint
+   * changes`): los que se escriben a mano al sacar una versión, como un
+   * changelog dentro de la app. Una ruta desde la raíz, o una carpeta con `/`
+   * al final.
+   */
+  releaseOnly: string[];
 };
 
 type PackageJson = {
@@ -34,6 +41,7 @@ type PackageJson = {
     autoMerge?: unknown;
     confirmRelease?: unknown;
     ignoreChecks?: unknown;
+    releaseOnly?: unknown;
   };
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -100,6 +108,13 @@ export function readConfig(root: string): Config {
     throw new StarError('"star.ignoreChecks" en package.json tiene que ser una lista de nombres.');
   }
 
+  if (
+    star.releaseOnly !== undefined &&
+    !(Array.isArray(star.releaseOnly) && star.releaseOnly.every((p) => typeof p === "string"))
+  ) {
+    throw new StarError('"star.releaseOnly" en package.json tiene que ser una lista de rutas.');
+  }
+
   return {
     base: star.base ?? "develop",
     gate,
@@ -107,5 +122,6 @@ export function readConfig(root: string): Config {
     autoMerge: star.autoMerge ?? false,
     confirmRelease: star.confirmRelease ?? true,
     ignoreChecks: (star.ignoreChecks as string[] | undefined) ?? [],
+    releaseOnly: (star.releaseOnly as string[] | undefined) ?? [],
   };
 }

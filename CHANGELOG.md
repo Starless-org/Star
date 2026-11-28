@@ -6,6 +6,16 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- `star lint changes <base>..<head> --branch <rama>`: una rama que no es
+  `release/<versión>` no puede cambiar la versión de un manifiesto, los
+  archivos de `"star": { "releaseOnly": [...] }` ni lo publicado de
+  `CHANGELOG.md` (todo lo que no es `## [Sin publicar]`). Se compara contra el
+  ancestro común con la base. El hook `pre-push` corre la misma regla contra
+  `origin/<base>`, pero la que frena a todos es la CI, porque un hook sólo
+  existe en los clones que corrieron `star init hooks`.
+
 ## [0.8.2] - 2026-11-22
 
 ### Corregido

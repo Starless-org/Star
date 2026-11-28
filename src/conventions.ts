@@ -118,6 +118,11 @@ export function checkBranch(name: string): Verdict {
   return ok;
 }
 
+/** La rama que sube una versión: la única que cambia la versión y la historia publicada. */
+export function isReleaseBranch(name: string): boolean {
+  return new RegExp(`^release/${VERSION}$`).test(name);
+}
+
 /**
  * Un pull request de `head` hacia `into`. La de integración recibe cualquier
  * rama con buen nombre. `main` no recibe ninguno: la actualiza
@@ -154,17 +159,23 @@ const ZERO = /^0+$/;
  */
 export function checkPush(stdin: string, base: string): { ref: string; verdict: Verdict }[] {
   const protectedBranches = new Set(["main", base]);
-  const results: { ref: string; verdict: Verdict }[] = [];
+  return pushedBranches(stdin).map(({ branch }) => ({
+    ref: branch,
+    verdict: protectedBranches.has(branch)
+      ? fail(`no se empuja directo a ${branch}: todo cambio llega por un pull request`)
+      : checkBranch(branch),
+  }));
+}
+
+/** Las ramas que se crean o avanzan en un push, con el commit al que quedan apuntando. */
+export function pushedBranches(stdin: string): { branch: string; sha: string }[] {
+  const pushed: { branch: string; sha: string }[] = [];
   for (const line of stdin.split(/\r?\n/)) {
     const [, localSha, remoteRef] = line.trim().split(/\s+/);
     if (!remoteRef?.startsWith("refs/heads/") || !localSha || ZERO.test(localSha)) continue;
-    const branch = remoteRef.slice("refs/heads/".length);
-    const verdict = protectedBranches.has(branch)
-      ? fail(`no se empuja directo a ${branch}: todo cambio llega por un pull request`)
-      : checkBranch(branch);
-    results.push({ ref: branch, verdict });
+    pushed.push({ branch: remoteRef.slice("refs/heads/".length), sha: localSha });
   }
-  return results;
+  return pushed;
 }
 
 export const SUBJECT_HELP = `Sólo se aceptan dos formas:

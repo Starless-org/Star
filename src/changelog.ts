@@ -103,6 +103,24 @@ export function copyUnreleased(markdown: string, version: string, date: string):
   return copied.join(eol);
 }
 
+/**
+ * El changelog sin la sección `## [Sin publicar]` (encabezado y cuerpo): lo
+ * que ya es historia.
+ *
+ * Sirve para comparar dos versiones del archivo. Si lo publicado cambió, la
+ * rama tocó notas de una versión que ya salió, y eso sólo lo hace una rama
+ * `release/<versión>`. Se saca también el encabezado para que agregar un
+ * `## [Sin publicar]` que faltaba no cuente como tocar la historia.
+ */
+export function publishedPart(markdown: string): string {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const start = lines.findIndex((line) => UNRELEASED.test(line));
+  if (start < 0) return lines.join("\n");
+  let end = start + 1;
+  while (end < lines.length && !endsSection(lines[end] ?? "")) end++;
+  return [...lines.slice(0, start), ...lines.slice(end)].join("\n");
+}
+
 /** La fecha de hoy en la hora de la máquina: la release sale el día que se ve en el reloj. */
 export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
