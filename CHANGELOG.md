@@ -8,6 +8,12 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `star pr merge` y `star release finish` ya no toman como fallo un check
+  cancelado cuando un run más nuevo del mismo check pasó. Si se edita el PR
+  mientras corre la CI (el título o la descripción), la concurrencia del
+  workflow cancela uno de los runs, y star decía «el CI falló» aunque todo
+  estaba en verde. Ahora cuenta sólo el run más reciente de cada check, como
+  lo muestra GitHub; si el más reciente es el cancelado, sigue fallando.
 - `star lint title` acepta `--author <login>` y deja pasar el título largo de
   un PR de Dependabot. Dependabot arma el título con el nombre del grupo y no
   deja acortarlo, así que el de un grupo de varias dependencias pasaba de 72

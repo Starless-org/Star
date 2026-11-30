@@ -47,4 +47,42 @@ describe("summarizeChecks", () => {
     expect(summarizeChecks([{ status: "COMPLETED", conclusion: "CANCELLED" }])).toBe("failing");
     expect(summarizeChecks([{ state: "ERROR" }])).toBe("failing");
   });
+
+  describe("con varios runs del mismo check", () => {
+    // Lo que pasó en el PR 42: editar la descripción justo después del push
+    // corrió el workflow dos veces y la concurrencia canceló uno.
+    const run = (startedAt: string, conclusion?: string, workflowName = "PR title") => ({
+      name: "Pull request title",
+      workflowName,
+      startedAt,
+      status: conclusion ? "COMPLETED" : "IN_PROGRESS",
+      conclusion,
+    });
+
+    it("cuenta sólo el más reciente: un cancelado reemplazado no es un fallo", () => {
+      const cancelled = run("2026-11-30T21:51:30Z", "CANCELLED");
+      const passed = run("2026-11-30T21:51:34Z", "SUCCESS");
+      expect(summarizeChecks([cancelled, passed])).toBe("passing");
+      expect(summarizeChecks([passed, cancelled])).toBe("passing");
+    });
+
+    it("un fallo reemplazado por uno que corre ahora queda pendiente", () => {
+      const failed = run("2026-11-30T21:51:30Z", "FAILURE");
+      expect(summarizeChecks([failed, run("2026-11-30T21:52:00Z")])).toBe("pending");
+      // En cola todavía no tiene hora de inicio, pero es el más nuevo.
+      expect(summarizeChecks([failed, run("0001-01-01T00:00:00Z")])).toBe("pending");
+    });
+
+    it("si el más reciente es el cancelado, sigue siendo un fallo", () => {
+      const passed = run("2026-11-30T21:51:30Z", "SUCCESS");
+      const cancelled = run("2026-11-30T21:51:34Z", "CANCELLED");
+      expect(summarizeChecks([passed, cancelled])).toBe("failing");
+    });
+
+    it("el mismo nombre en otro workflow es otro check", () => {
+      const cancelled = run("2026-11-30T21:51:30Z", "CANCELLED", "CI");
+      const passed = run("2026-11-30T21:51:34Z", "SUCCESS");
+      expect(summarizeChecks([cancelled, passed])).toBe("failing");
+    });
+  });
 });
