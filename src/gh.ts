@@ -18,6 +18,8 @@ export type PullRequestDetail = PullRequest & {
   body: string;
   base: string;
   head: string;
+  /** El login de quien lo abrió, como lo da `gh` (Dependabot es `app/dependabot`). */
+  author: string;
 };
 
 /** Lo que el kit le pide a GitHub, a través de `gh`. Interfaz para probarlo con un doble. */
@@ -195,7 +197,7 @@ export function ghIn(cwd: string): Gh {
         "view",
         ...(ref ? [ref] : []),
         "--json",
-        "number,url,state,mergeable,statusCheckRollup,title,body,baseRefName,headRefName",
+        "number,url,state,mergeable,statusCheckRollup,title,body,baseRefName,headRefName,author",
       ]);
       // gh sale con error cuando la rama no tiene PR: eso es "no hay", no una falla.
       if (r.status !== 0) {
@@ -213,6 +215,7 @@ ${r.err}`);
         body: string;
         baseRefName: string;
         headRefName: string;
+        author: { login: string } | null;
       };
       return {
         number: pr.number,
@@ -225,6 +228,7 @@ ${r.err}`);
         body: pr.body ?? "",
         base: pr.baseRefName,
         head: pr.headRefName,
+        author: pr.author?.login ?? "",
       };
     },
     mergeSquash(number, subject, body = "") {

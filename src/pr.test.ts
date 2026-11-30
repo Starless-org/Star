@@ -28,6 +28,7 @@ const pr = (over: Partial<PullRequestDetail> = {}): PullRequestDetail => ({
   body: "## What\n\nAlgo.",
   base: "develop",
   head: "feat/pr-merge",
+  author: "baironvillar",
   ...over,
 });
 
@@ -95,6 +96,26 @@ describe("mergePr", () => {
       await expect(mergePr(deps, "12")).rejects.toThrow(message);
       expect(merges).toEqual([]);
     }
+  });
+
+  it("deja pasar el título largo de un PR de Dependabot, y sólo de Dependabot", async () => {
+    const title = "chore(deps): bump the app-minor-patch group across 1 directory with 13 updates";
+    const dependabot = {
+      title,
+      head: "dependabot/bun/develop/app-minor-patch-4f2a9c1e0b",
+      author: "app/dependabot",
+    };
+    const { deps, merges } = setup([dependabot]);
+    await mergePr(deps, "12");
+    expect(merges).toEqual([
+      `#12 ${title} (#12) | ## What
+
+Algo.`,
+    ]);
+
+    const human = setup([{ title }]);
+    await expect(mergePr(human.deps, "12")).rejects.toThrow(/el máximo es 72/);
+    expect(human.merges).toEqual([]);
   });
 
   it("un PR ya mergeado no es un error", async () => {

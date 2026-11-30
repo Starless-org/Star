@@ -171,4 +171,38 @@ describe("checkTitle", () => {
   it("los espacios que deja el formulario de GitHub no cuentan", () => {
     expect(checkTitle("  fix: keep the tag  \n").ok).toBe(true);
   });
+
+  describe("de Dependabot", () => {
+    // Títulos reales de StarMusic: Dependabot pone el nombre del grupo y no
+    // deja acortarlo.
+    const long = "chore(deps): bump the app-minor-patch group across 1 directory with 13 updates";
+    const dependabot = { author: "dependabot[bot]" };
+
+    it("deja pasar el título largo con el autor dependabot[bot]", () => {
+      expect(long.length).toBeGreaterThan(MAX_SUBJECT);
+      expect(checkTitle(long, dependabot).ok).toBe(true);
+      // Así lo nombra `gh pr view --json author`, que usa `star pr merge`.
+      expect(checkTitle(long, { author: "app/dependabot" }).ok).toBe(true);
+      expect(
+        checkTitle(
+          "chore(deps): bump the cargo-minor-patch group across 1 directory with 3 updates",
+          dependabot,
+        ).ok,
+      ).toBe(true);
+    });
+
+    it("sin autor, o con otro autor, el largo se revisa igual", () => {
+      expect(checkTitle(long).ok).toBe(false);
+      expect(checkTitle(long, { author: "baironvillar" }).ok).toBe(false);
+      expect(checkTitle(long, { author: "dependabot" }).ok).toBe(false);
+    });
+
+    it("sólo se afloja el largo: el formato se revisa igual", () => {
+      const rest = "bump the app-minor-patch group across 1 directory with 13 updates";
+      expect(checkTitle(rest, dependabot).ok).toBe(false);
+      expect(checkTitle(`Chore(deps): ${rest}`, dependabot).ok).toBe(false);
+      expect(checkTitle(`chore(deps): Bump${rest.slice(4)}`, dependabot).ok).toBe(false);
+      expect(checkTitle(`${long}.`, dependabot).ok).toBe(false);
+    });
+  });
 });
