@@ -103,14 +103,49 @@ type Rollup = {
   status?: string;
   conclusion?: string;
   state?: string;
+  /** De qué workflow es el check run: dos workflows pueden tener un job con el mismo nombre. */
+  workflowName?: string;
+  /** Cuándo arrancó el check run. Uno en cola trae vacío o el año 1. */
+  startedAt?: string;
 };
+
+/**
+ * Cuándo arrancó un check run, para ordenarlos. Uno que todavía no arranca es
+ * el más nuevo: está en cola porque otro run lo pidió después.
+ */
+function startedAt(run: Rollup): string {
+  const at = run.startedAt ?? "";
+  return at === "" || at.startsWith("0001-") ? "9999" : at;
+}
+
+/**
+ * De cada check run queda sólo el más reciente. GitHub guarda todos los runs
+ * del commit: si se edita el PR mientras corre la CI, la concurrencia cancela
+ * un run y otro igual pasa, y el cancelado no dice nada del código. Es lo que
+ * muestra GitHub en el PR. Los commit statuses ya vienen de a uno por contexto.
+ */
+function latestRuns(rollup: Rollup[]): Rollup[] {
+  const latest = new Map<string, Rollup>();
+  const rest: Rollup[] = [];
+  for (const item of rollup) {
+    if (!item.name) {
+      rest.push(item);
+      continue;
+    }
+    const key = `${item.workflowName ?? ""} › ${item.name}`;
+    const seen = latest.get(key);
+    if (!seen || startedAt(item) >= startedAt(seen)) latest.set(key, item);
+  }
+  return [...latest.values(), ...rest];
+}
 
 /**
  * Los checks de un PR, reducidos a una palabra.
  *
  * `statusCheckRollup` mezcla dos tipos: los check runs de Actions (con `status`
  * y `conclusion`) y los commit statuses de otros servicios (con `state`). Un
- * neutral o un skipped no frena nada; un cancelado sí, porque no prueba nada.
+ * neutral o un skipped no frena nada; un cancelado sí, porque no prueba nada,
+ * salvo que un run más nuevo del mismo check lo reemplace.
  *
  * Los checks de `ignore` (por nombre, sin distinguir mayúsculas) se descartan
  * antes: un servicio externo que no bloquea, como el deploy de Vercel, no debe
@@ -118,7 +153,9 @@ type Rollup = {
  */
 export function summarizeChecks(rollup: Rollup[], ignore: string[] = []): PullRequest["checks"] {
   const skip = new Set(ignore.map((n) => n.toLowerCase()));
-  const counted = rollup.filter((c) => !skip.has((c.name || c.context || "").toLowerCase()));
+  const counted = latestRuns(rollup).filter(
+    (c) => !skip.has((c.name || c.context || "").toLowerCase()),
+  );
   if (counted.length === 0) return "none";
   let pending = false;
   for (const item of counted) {
