@@ -6,6 +6,8 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.8.3] - 2026-11-30
+
 ### Corregido
 
 - `star pr merge` y `star release finish` ya no toman como fallo un check
