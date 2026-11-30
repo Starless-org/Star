@@ -181,6 +181,8 @@ describe("checkTitle", () => {
     it("deja pasar el título largo con el autor dependabot[bot]", () => {
       expect(long.length).toBeGreaterThan(MAX_SUBJECT);
       expect(checkTitle(long, dependabot).ok).toBe(true);
+      // Así lo nombra `gh pr view --json author`, que usa `star pr merge`.
+      expect(checkTitle(long, { author: "app/dependabot" }).ok).toBe(true);
       expect(
         checkTitle(
           "chore(deps): bump the cargo-minor-patch group across 1 directory with 3 updates",

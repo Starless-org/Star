@@ -89,11 +89,13 @@ export function isDependabotCommit(message: string): boolean {
 
 /**
  * Un pull request que abrió Dependabot. El título no trae firma, así que se
- * reconoce por el autor que da GitHub (`github.event.pull_request.user.login`).
- * Mismo criterio que {@link isDependabotCommit}: es estilo, no seguridad.
+ * reconoce por el autor. GitHub lo nombra distinto según por dónde se pregunte:
+ * `dependabot[bot]` en el evento del workflow (`pull_request.user.login`) y
+ * `app/dependabot` en `gh pr view --json author`. Mismo criterio que
+ * {@link isDependabotCommit}: es estilo, no seguridad.
  */
 export function isDependabotAuthor(login: string | undefined): boolean {
-  return login === "dependabot[bot]";
+  return login === "dependabot[bot]" || login === "app/dependabot";
 }
 
 /**

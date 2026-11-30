@@ -18,6 +18,9 @@ siguen [SemVer](https://semver.org/lang/es/).
   `star init github` ya pasa el autor; una app que ya lo tiene tiene que
   agregar `--author "$PR_AUTHOR"` y, en el `env`,
   `PR_AUTHOR: ${{ github.event.pull_request.user.login }}`.
+- `star pr merge` mergea un PR de Dependabot con título largo, que antes
+  rechazaba por el mismo largo. Toma el autor del PR de GitHub, así que no hay
+  nada que pasarle; un PR de una persona con título largo se sigue rechazando.
 
 ## [0.8.2] - 2026-11-22
 
