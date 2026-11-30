@@ -56,7 +56,7 @@ export async function mergePr(deps: PrDeps, ref?: string): Promise<void> {
   }
   const route = checkPullRequest(found.head, found.base, config.base);
   if (!route.ok) problems.push(route.reason);
-  const titleCheck = checkTitle(found.title);
+  const titleCheck = checkTitle(found.title, { author: found.author });
   if (!titleCheck.ok) {
     problems.push(
       `el título "${found.title.trim()}" no cumple la convención (${titleCheck.reason}), y va a ser el asunto del commit. Cámbialo en GitHub.\n\n${SUBJECT_HELP}`,

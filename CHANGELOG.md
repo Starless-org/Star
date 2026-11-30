@@ -6,6 +6,30 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.8.3] - 2026-11-30
+
+### Corregido
+
+- `star pr merge` y `star release finish` ya no toman como fallo un check
+  cancelado cuando un run más nuevo del mismo check pasó. Si se edita el PR
+  mientras corre la CI (el título o la descripción), la concurrencia del
+  workflow cancela uno de los runs, y star decía «el CI falló» aunque todo
+  estaba en verde. Ahora cuenta sólo el run más reciente de cada check, como
+  lo muestra GitHub; si el más reciente es el cancelado, sigue fallando.
+- `star lint title` acepta `--author <login>` y deja pasar el título largo de
+  un PR de Dependabot. Dependabot arma el título con el nombre del grupo y no
+  deja acortarlo, así que el de un grupo de varias dependencias pasaba de 72
+  caracteres y el PR salía rojo en «Pull request title». El título no trae
+  firma, así que se reconoce por el autor (`dependabot[bot]`) y sólo se afloja
+  el largo: el tipo y el formato se revisan igual. Una persona con un título
+  largo sigue fallando, y sin `--author` nada cambia. El workflow que escribe
+  `star init github` ya pasa el autor; una app que ya lo tiene tiene que
+  agregar `--author "$PR_AUTHOR"` y, en el `env`,
+  `PR_AUTHOR: ${{ github.event.pull_request.user.login }}`.
+- `star pr merge` mergea un PR de Dependabot con título largo, que antes
+  rechazaba por el mismo largo. Toma el autor del PR de GitHub, así que no hay
+  nada que pasarle; un PR de una persona con título largo se sigue rechazando.
+
 ## [0.8.2] - 2026-11-22
 
 ### Corregido
