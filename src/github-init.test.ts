@@ -105,7 +105,10 @@ describe("missingFiles", () => {
       ".github/workflows/pr-title.yml",
       ".github/PULL_REQUEST_TEMPLATE.md",
     ]);
-    expect(files[0]?.content).toMatch(/bunx star lint title "\$PR_TITLE"/);
+    expect(files[0]?.content).toMatch(/bunx star lint title "\$PR_TITLE" --author "\$PR_AUTHOR"/);
+    expect(files[0]?.content).toMatch(
+      /PR_AUTHOR: \$\{\{ github\.event\.pull_request\.user\.login \}\}/,
+    );
   });
 
   it("no toca una plantilla que ya es de la app, ni duplica la revisión del título", () => {

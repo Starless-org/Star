@@ -87,19 +87,36 @@ export function isDependabotCommit(message: string): boolean {
   return /^Signed-off-by: dependabot\[bot\] </m.test(message);
 }
 
+/**
+ * Un pull request que abrió Dependabot. El título no trae firma, así que se
+ * reconoce por el autor que da GitHub (`github.event.pull_request.user.login`).
+ * Mismo criterio que {@link isDependabotCommit}: es estilo, no seguridad.
+ */
+export function isDependabotAuthor(login: string | undefined): boolean {
+  return login === "dependabot[bot]";
+}
+
+/**
+ * El largo máximo del asunto. De Dependabot sólo se afloja el largo: el tipo,
+ * el scope, la minúscula y el punto final se revisan igual.
+ */
+function subjectLimit(dependabot: boolean): number {
+  return dependabot ? Number.POSITIVE_INFINITY : MAX_SUBJECT;
+}
+
 export function checkMessage(message: string): Verdict {
-  // De Dependabot sólo se afloja el largo: el tipo y el formato se revisan igual.
-  const max = isDependabotCommit(message) ? Number.POSITIVE_INFINITY : MAX_SUBJECT;
-  return checkSubject(subjectOf(message), max);
+  return checkSubject(subjectOf(message), subjectLimit(isDependabotCommit(message)));
 }
 
 /**
  * El título de un pull request. Con los ajustes de merge que pide star
  * (`star init github`), GitHub lo usa como asunto del squash, así que sigue la
  * misma regla que un commit: es el asunto del commit que llega a la base.
+ * Con `author` (el login de quien abrió el PR), al de Dependabot no se le
+ * revisa el largo.
  */
-export function checkTitle(title: string): Verdict {
-  return checkSubject(title.trim());
+export function checkTitle(title: string, { author }: { author?: string } = {}): Verdict {
+  return checkSubject(title.trim(), subjectLimit(isDependabotAuthor(author)));
 }
 
 /**
