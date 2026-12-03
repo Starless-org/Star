@@ -20,6 +20,12 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `star init github` reconoce un workflow que revisa el título del PR llamando
+  a star por su ruta (`…/cli.ts lint title`), y ya no escribe un segundo
+  `pr-title.yml`.
+- En un repo vacío cuyo título del PR ya lo revisa un workflow propio,
+  `star init github` ya no falla al armar el commit inicial buscando el
+  `pr-title.yml` que no escribió.
 - `star init relay` dice qué agregar a `vite.config.ts` para que `vp test` y
   `vp check` no revisen los tests del relay, que importan `bun:test` y hacían
   fallar la puerta. Si ya copiaste el relay, las líneas están en la guía del
