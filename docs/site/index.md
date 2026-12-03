@@ -43,4 +43,4 @@ La app se detecta sola: si tiene `src-tauri/`, es de escritorio; si no, es web.
 
 Para las apps de Starless y su forma de trabajar: ramas `develop` y `main`, commits con convención y PR con squash. Hoy publican con star flotas (web) y Star Music (escritorio).
 
-> **Windows y Linux, por ahora.** La firma y notarización de macOS quedan para más adelante, igual que publicar star en npm.
+> **Windows y Linux, por ahora.** La firma y notarización de macOS quedan para más adelante.

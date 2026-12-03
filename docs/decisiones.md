@@ -433,6 +433,9 @@ ahí es de otra persona. Reemplaza el nombre de la decisión 9.
   completo: `@starless/star`.
 - **Licencia MIT, a nombre de Bairon Villar.** Starless todavía no es una
   entidad legal.
-- **Publicar en npm queda pendiente** (paso 12 del roadmap). Mientras, se
-  instala desde GitHub. Publicarlo no lo vuelve genérico: las convenciones
-  siguen siendo las de [`alcance.md`](alcance.md).
+- **Está en npm desde la 0.10.0**, en TypeScript sin build (reemplaza, en eso,
+  a la decisión 3: `vp pack` queda para cuando tenga que correr con Node). Se
+  publica a mano desde `main` ([`CONTRIBUTING.md`](../CONTRIBUTING.md)):
+  automatizarlo pediría guardar un token de npm. Instalar desde GitHub sigue
+  sirviendo. Publicarlo no lo vuelve genérico: las convenciones siguen siendo
+  las de [`alcance.md`](alcance.md).

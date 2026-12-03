@@ -1,6 +1,6 @@
 ---
 title: Instalación
-lead: star se instala como dependencia de desarrollo desde GitHub, fijo en un tag, y se llama por su ruta.
+lead: star se instala desde npm como dependencia de desarrollo, con la versión fija, y se llama por su ruta.
 section: empezar
 order: 2
 ---
@@ -13,10 +13,16 @@ order: 2
 ## Agregar star a la app
 
 ```bash
-bun add -d github:Starless-org/Star#v{{version}}
+bun add -d -E @starless/star@{{version}}
 ```
 
-La versión va fija en el tag. Para cambiar de versión de star, cambias el tag y revisas el [changelog](../../CHANGELOG.md).
+El paquete es `@starless/star`; `star` a secas, en npm, es de otra persona. `-E` deja la versión exacta, la misma que va en el `@v` de los workflows. Para cambiar de versión, la instalas de nuevo con el número nuevo y revisas el [changelog](../../CHANGELOG.md).
+
+También se puede instalar desde GitHub, fijo en un tag:
+
+```bash
+bun add -d github:Starless-org/Star#v{{version}}
+```
 
 ## Cómo se llama
 
@@ -28,7 +34,17 @@ bun node_modules/@starless/star/src/cli.ts doctor
 
 <div class="note m"><p><strong>No uses <code>bunx star</code> ni <code>star</code> a secas.</strong> Sin el paquete instalado, <code>bunx star</code> baja de npm otro paquete que también se llama <code>star</code>. Y en Windows, el atajo que crea Bun falla donde Bun se instaló con npm.</p></div>
 
-Lo cómodo es dejarlo como tareas en el `vite.config.ts` de la app:
+### Escribir `star` en tu terminal
+
+Con una instalación global, el comando queda en tu máquina:
+
+```bash
+bun add -g @starless/star
+```
+
+Bun avisa si su carpeta global no está en el `PATH`. Es una comodidad para ti: los scripts, los hooks y la CI siguen llamando a la ruta, que usa la versión fijada en la app. La global puede ser otra. En Windows, el atajo falla donde Bun se instaló con npm.
+
+Lo cómodo en la app es dejarlo como tareas en el `vite.config.ts` de la app:
 
 ```ts
 // vite.config.ts

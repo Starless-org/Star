@@ -24,6 +24,21 @@ con lo que haya en el tag de la última release estable (decisión 28).
 - Cada versión empieza sus notas con un resumen: una línea `> …` de hasta 90
   caracteres bajo `## [Sin publicar]`. Es la novedad de la portada.
 
+## Publicar en npm
+
+La release de GitHub sale sola, pero npm no: después de cada versión, desde
+`main` al día y con tu sesión de npm. Las guías instalan la versión vigente
+desde ahí.
+
+```bash
+git switch main && git pull
+bunx npm login
+bun publish
+```
+
+Una beta se publica desde su tag y con `bun publish --tag beta`: sin eso
+quedaría como `latest`.
+
 ## Ramas
 
 - `main`: la línea publicada. No recibe pull requests: la actualiza
