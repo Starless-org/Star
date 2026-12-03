@@ -52,6 +52,13 @@ describe("declaredInputs", () => {
 });
 
 describe("starWorkflowUses", () => {
+  it("reconoce el dueño actual y el anterior", () => {
+    for (const repo of ["Starless-org/Star", "starless-org/star", "baironvillar/star"]) {
+      const text = `jobs:\n  r:\n    uses: ${repo}/.github/workflows/x.yml@v1.0.0\n`;
+      expect(starWorkflowUses(text)[0]?.version).toBe("1.0.0");
+    }
+  });
+
   it("devuelve cada uso con las claves de su with", () => {
     expect(starWorkflowUses(APP_RELEASE)).toEqual([
       { file: "verify.yml", version: "0.7.0", inputs: [] },
