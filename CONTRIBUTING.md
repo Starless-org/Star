@@ -10,6 +10,20 @@ Mientras el proyecto está en diseño, lo que más sirve es discutir el alcance.
    [`docs/decisiones.md`](docs/decisiones.md) con su porqué.
 3. Si cambia el orden del trabajo, se actualiza [`ROADMAP.md`](ROADMAP.md).
 
+## La web
+
+[La web de star](https://starless-org.pages.dev/star) se arma desde este repo,
+con lo que haya en el tag de la última release estable (decisión 28).
+
+- Las guías están en [`docs/site/`](docs/site/): un Markdown por página, con
+  `title`, `lead`, `section` (`empezar`, `guias`, `referencia` o `proyecto`) y
+  `order`. Un archivo nuevo aparece solo en la web.
+- Un archivo de `docs/site/proyecto/` sólo tiene el encabezado y `source:`, el
+  documento que publica. El texto se edita en el original.
+- La versión vigente se escribe `{{version}}`, y los enlaces van relativos.
+- Cada versión empieza sus notas con un resumen: una línea `> …` de hasta 90
+  caracteres bajo `## [Sin publicar]`. Es la novedad de la portada.
+
 ## Ramas
 
 - `main`: la línea publicada. No recibe pull requests: la actualiza

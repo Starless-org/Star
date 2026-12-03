@@ -25,6 +25,7 @@ describe("readConfig", () => {
       autoMerge: false,
       confirmRelease: true,
       ignoreChecks: [],
+      changelogSummary: false,
     });
   });
 
@@ -40,6 +41,7 @@ describe("readConfig", () => {
       autoMerge: false,
       confirmRelease: true,
       ignoreChecks: [],
+      changelogSummary: false,
     });
     expect(readConfig(withPackage({ star: { gate: ["biome check", "bun test"] } })).gate).toEqual([
       "biome check",

@@ -24,6 +24,11 @@ export type Config = {
    * externos que no bloquean (el deploy de Vercel, por ejemplo).
    */
   ignoreChecks: string[];
+  /**
+   * Si `star verify` y `star release` avisan cuando las notas de una versión no
+   * empiezan con su resumen de una línea. Sólo avisan: nunca frenan.
+   */
+  changelogSummary: boolean;
 };
 
 type PackageJson = {
@@ -34,6 +39,7 @@ type PackageJson = {
     autoMerge?: unknown;
     confirmRelease?: unknown;
     ignoreChecks?: unknown;
+    changelogSummary?: unknown;
   };
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -100,6 +106,10 @@ export function readConfig(root: string): Config {
     throw new StarError('"star.ignoreChecks" en package.json tiene que ser una lista de nombres.');
   }
 
+  if (star.changelogSummary !== undefined && typeof star.changelogSummary !== "boolean") {
+    throw new StarError('"star.changelogSummary" en package.json tiene que ser true o false.');
+  }
+
   return {
     base: star.base ?? "develop",
     gate,
@@ -107,5 +117,6 @@ export function readConfig(root: string): Config {
     autoMerge: star.autoMerge ?? false,
     confirmRelease: star.confirmRelease ?? true,
     ignoreChecks: (star.ignoreChecks as string[] | undefined) ?? [],
+    changelogSummary: star.changelogSummary ?? false,
   };
 }

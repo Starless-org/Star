@@ -40,6 +40,14 @@ const ok = {
 };
 
 describe("checkPrepare", () => {
+  it("avisa sin frenar si faltan el resumen y la app lo pide", () => {
+    const input = { ...ok, changelog: "## [0.2.0]\n\n- Listo.\n" };
+    expect(checkPrepare(input).warnings).toEqual([]);
+    const check = checkPrepare({ ...input, summary: true });
+    expect(check.warnings.join()).toMatch(/resumen/);
+    expect(check.problems).toEqual([]);
+  });
+
   it("en develop al día, con notas sin publicar: listo, y propone promoverlas", () => {
     const check = checkPrepare(ok);
     expect(check.problems).toEqual([]);

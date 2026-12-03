@@ -24,7 +24,33 @@ export function changelogSection(markdown: string, version: string): string | nu
   return sectionBody(lines, start);
 }
 
-/** Lo que va después del encabezado `start`, hasta donde termina la sección. */
+/** Hasta dónde entra el resumen en la píldora de la portada de la web. */
+export const SUMMARY_MAX = 90;
+
+/**
+ * El resumen de una versión: una cita de una sola línea (`> …`) con la que
+ * empiezan sus notas. Es la novedad que muestra la web (decisión 28).
+ */
+export function changelogSummary(notes: string): string | null {
+  const [first = "", second = ""] = notes.replace(/\r\n/g, "\n").trim().split("\n");
+  const match = /^>[ \t]+(\S.*)$/.exec(first);
+  // Una cita que sigue en la línea siguiente ya no es una línea.
+  if (!match || second.startsWith(">")) return null;
+  return (match[1] ?? "").trim();
+}
+
+/** Qué le pasa al resumen de las notas de `version`, o `null` si está bien. */
+export function summaryProblem(notes: string, version: string): string | null {
+  const summary = changelogSummary(notes);
+  if (summary === null) {
+    return `las notas de la ${version} no empiezan con un resumen: agrega una línea "> …" justo bajo su encabezado en CHANGELOG.md.`;
+  }
+  if (summary.length > SUMMARY_MAX) {
+    return `el resumen de la ${version} tiene ${summary.length} caracteres y el máximo es ${SUMMARY_MAX}.`;
+  }
+  return null;
+}
+
 /** Lo que corta una sección: otro encabezado, una regla o las referencias de links. */
 function endsSection(line: string): boolean {
   return (
@@ -32,6 +58,7 @@ function endsSection(line: string): boolean {
   );
 }
 
+/** Lo que va después del encabezado `start`, hasta donde termina la sección. */
 function sectionBody(lines: string[], start: number): string | null {
   const body: string[] = [];
   for (const line of lines.slice(start + 1)) {

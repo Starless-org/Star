@@ -69,7 +69,7 @@ hecho para mis apps.
 ## 11. star es la librería; liftoff es la interfaz gráfica
 
 La librería (CLI, workflows, hooks, plantillas) se desarrolla acá.
-[liftoff](https://github.com/baironvillar/liftoff) va a ser una extensión con
+liftoff va a ser una extensión con
 interfaz gráfica construida encima de star, en su propio repo. Separarlas obliga
 a que todo lo que haga la interfaz se pueda hacer desde la terminal.
 
@@ -364,3 +364,36 @@ con el star instalado) no lo atrapa si ambas dicen lo mismo.
   `with:` de un job tienen una forma fija (`src/workflow-inputs.ts`).
 - **Un input desconocido es error** (la corrida no arranca); no poder leer el
   workflow es sólo aviso.
+
+## 28. La web de star lee de este repo, desde la última release estable
+
+La web (`Starless-org/Starless`) tenía la versión, la novedad, las guías y
+copias de estos documentos escritas a mano, y se quedaba atrás: mostraba la
+0.8.0 con la 0.8.4 publicada. Lo que dice de star sale de acá.
+
+- **Lee al compilar, desde el tag de la última release estable.** Nunca desde
+  `develop` ni desde una beta, y nada se pide desde el navegador. Si GitHub no
+  responde, el build falla y queda el despliegue anterior. En local puede leer
+  de un clon indicado por ruta.
+- **Las guías viven en `docs/site/`**, con frontmatter, y se editan en el mismo
+  PR que el código. Los documentos del proyecto (alcance, decisiones, roadmap
+  y changelog) se publican con una página en `docs/site/` que apunta al
+  original. Una página nueva aparece sin tocar la web.
+- **La versión vigente no se escribe a mano en las guías:** va `{{version}}`.
+  Un test revisa `docs/site/` (frontmatter, enlaces y versiones fijas), para
+  que un error se vea acá y no en el build de la web.
+- **Los enlaces son relativos,** así sirven en GitHub. La web los apunta a la
+  página del sitio si existe, y si no, a GitHub en ese tag.
+- **La novedad de la portada es el resumen de la versión:** una línea que
+  empieza con `> `, justo bajo `## [x.y.z]`, de hasta 90 caracteres. Se escribe
+  bajo `## [Sin publicar]` y viaja con las notas. `star verify` y
+  `star release` avisan si falta, sin frenar, y sólo en las apps con
+  `"star": { "changelogSummary": true }`: a las demás no se les pide.
+- **El aviso a la web está en el `release.yml` de este repo,** no en los
+  workflows reutilizables: desplegar no es del kit
+  ([`alcance.md`](alcance.md)). Tras publicar una versión estable dispara el
+  `deploy.yml` de la web en `main`, con un token que sólo puede escribir
+  Actions en ese repo (`WEB_DEPLOY_TOKEN`). Sin el token, o si falla, la
+  release no falla.
+- **Red de respaldo:** la web compara una vez al día la versión publicada con la
+  última release, y sólo despliega si difieren.
