@@ -122,7 +122,7 @@ no se construye.
 ## Cómo se usa
 
 ```bash
-bun add -d -E @starless/star@0.10.0
+bun add -d -E @starless/star@0.10.1
 bun star init hooks    # commit-msg y pre-push
 bun star doctor        # qué falta o está mal
 bun star init github   # el repo en GitHub, listo para el primer PR
@@ -139,7 +139,7 @@ on:
     tags: ["v*"]
 jobs:
   verify:
-    uses: Starless-org/Star/.github/workflows/verify.yml@v0.10.0
+    uses: Starless-org/Star/.github/workflows/verify.yml@v0.10.1
   build:
     needs: verify
     # lo propio de la app: build, imagen Docker; sube sus archivos con
@@ -148,7 +148,7 @@ jobs:
     needs: [verify, build]
     permissions:
       contents: write
-    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.10.0
+    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.10.1
     with:
       version: ${{ needs.verify.outputs.version }}
       assets: web-bundle

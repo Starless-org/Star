@@ -290,7 +290,7 @@ token de GitHub vive como secreto del Worker, nunca en la app ni en un archivo.
 ## Instalación en una app
 
 ```bash
-bun add -d -E @starless/star@0.10.0
+bun add -d -E @starless/star@0.10.1
 ```
 
 - **El CLI vive en la raíz del repo** porque Bun no instala un subdirectorio de
