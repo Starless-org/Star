@@ -18,7 +18,7 @@ Publicar una versión tiene una lista de cosas que tienen que ser verdad al mism
 star cobra todos esos chequeos en un solo comando, sin que cada app los copie:
 
 ```bash
-vp run release minor
+bun star release minor
 ```
 
 ## Qué hace y qué no
@@ -43,4 +43,4 @@ La app se detecta sola: si tiene `src-tauri/`, es de escritorio; si no, es web.
 
 Para las apps de Starless y su forma de trabajar: ramas `develop` y `main`, commits con convención y PR con squash. Hoy publican con star flotas (web) y Star Music (escritorio).
 
-> **Windows y Linux, por ahora.** La firma y notarización de macOS quedan para más adelante, igual que publicar star en npm.
+> **Windows y Linux, por ahora.** La firma y notarización de macOS quedan para más adelante.

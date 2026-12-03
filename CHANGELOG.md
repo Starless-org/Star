@@ -6,6 +6,24 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.1] - 2026-12-03
+
+> A mano, star ahora se usa con bun star
+
+### Cambiado
+
+- A mano, star se usa con `bun star <comando>` en la app que lo tiene
+  instalado: la tarea `release` de `vite.config.ts` ya no hace falta y la
+  puedes borrar. Los hooks, los scripts y la CI siguen llamando a la ruta.
+- `star doctor` explica mejor por qué un script no debe llamar a `star` a
+  secas ni con `bunx star`.
+
+### Agregado
+
+- star está en npm como `@starless/star`:
+  `bun add -d -E @starless/star@<versión>`. Instalar desde GitHub sigue
+  sirviendo.
+
 ## [0.10.0] - 2026-12-03
 
 > star revisa que sólo una release cambie la versión

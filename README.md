@@ -13,7 +13,7 @@ Tauri 2 y SaaS web. La idea es que en cualquiera de ellas publicar una versión
 sea un solo comando:
 
 ```bash
-vp run release minor
+bun star release minor
 ```
 
 y que ese comando no deje salir nada que no esté en orden: la versión igual en
@@ -22,8 +22,9 @@ los tests en verde, la rama correcta, el tag libre. Después del push del tag, l
 CI hace el resto con un workflow reutilizable que cada app llama en unas diez
 líneas, en vez de copiar cientos de líneas de YAML.
 
-No es una librería pública. Está hecho para mis apps y mi forma de trabajar. Si
-después de usarlo en dos o tres apps queda pulido, se publica.
+Está en npm como `@starless/star`, con licencia MIT, y cualquiera lo puede
+instalar. Pero está hecho para mis apps y mi forma de trabajar: las
+convenciones no son genéricas.
 
 ## Por qué existe
 
@@ -118,26 +119,18 @@ no se construye.
 | [flotas](https://github.com/baironvillar/flotas)        | SaaS web (Vite+)     | núcleo + target `web`   | primero |
 | [Star Music](https://github.com/Starless-org/StarMusic) | Escritorio (Tauri 2) | núcleo + target `tauri` | después |
 
-## Cómo se usaría (previsto, no implementado)
+## Cómo se usa
 
 ```bash
-bun add -d github:Starless-org/Star#v0.9.0
-bun node_modules/@starless/star/src/cli.ts init hooks    # commit-msg y pre-push
-bun node_modules/@starless/star/src/cli.ts doctor         # qué falta o está mal
-bun node_modules/@starless/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
+bun add -d -E @starless/star@0.10.0
+bun star init hooks    # commit-msg y pre-push
+bun star doctor        # qué falta o está mal
+bun star init github   # el repo en GitHub, listo para el primer PR
 ```
 
-```ts
-// vite.config.ts de la app
-export default defineConfig({
-  run: {
-    tasks: {
-      verify: ["vp check", "vp test run"],
-      release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false },
-    },
-  },
-});
-```
+`bun star` es la forma de usarlo a mano. Los hooks, los scripts y la CI de la
+app lo llaman por su ruta (`bun node_modules/@starless/star/src/cli.ts`). El
+porqué está en [la instalación](docs/site/instalacion.md#cómo-se-llama).
 
 ```yaml
 # .github/workflows/release.yml de la app
@@ -146,7 +139,7 @@ on:
     tags: ["v*"]
 jobs:
   verify:
-    uses: Starless-org/Star/.github/workflows/verify.yml@v0.9.0
+    uses: Starless-org/Star/.github/workflows/verify.yml@v0.10.0
   build:
     needs: verify
     # lo propio de la app: build, imagen Docker; sube sus archivos con
@@ -155,7 +148,7 @@ jobs:
     needs: [verify, build]
     permissions:
       contents: write
-    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.9.0
+    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.10.0
     with:
       version: ${{ needs.verify.outputs.version }}
       assets: web-bundle

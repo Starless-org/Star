@@ -7,7 +7,7 @@ order: 3
 
 ## Antes de empezar
 
-Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el `vite.config.ts`. En los ejemplos, `star` es la forma corta de `bun node_modules/@starless/star/src/cli.ts`.
+Necesitas star [instalado en la app](instalacion.md). En los ejemplos, `star` es la forma corta de [`bun star`](instalacion.md#cómo-se-llama).
 
 ## Los pasos
 
@@ -25,7 +25,7 @@ Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el 
 
 4. **Prepara la versión**
 
-   Desde `develop`, `vp run release minor` corre la puerta, crea la rama `release/0.1.0`, sube la versión en todos los manifiestos, hace el commit, lo empuja y abre el PR. Pregunta antes de escribir.
+   Desde `develop`, `bun star release minor` corre la puerta, crea la rama `release/0.1.0`, sube la versión en todos los manifiestos, hace el commit, lo empuja y abre el PR. Pregunta antes de escribir.
 
 5. **Ciérrala**
 

@@ -8,7 +8,7 @@ order: 4
 ## Instalar los hooks
 
 ```bash
-bun node_modules/@starless/star/src/cli.ts init hooks
+bun star init hooks
 ```
 
 Escribe `commit-msg` y `pre-push` en `.githooks`, los deja en el stage como ejecutables y apunta git ahí (`core.hooksPath`). En Windows, si hace falta, apaga `core.filemode`. Si ya hay un hook con ese nombre y otro contenido, pregunta antes de reemplazarlo.
@@ -17,7 +17,7 @@ Commitea `.githooks`. Como `core.hooksPath` es configuración de cada clon, **ca
 
 Cada hook son unas líneas que llaman a star por su ruta: la regla vive en el paquete, y una corrección llega al subir la versión de star. Sin star instalado, el hook falla y pide `bun install`.
 
-En el texto, `star` es la forma corta de `bun node_modules/@starless/star/src/cli.ts`.
+En el texto, `star` es la forma corta de [`bun star`](instalacion.md#cómo-se-llama).
 
 | Hook         | Qué frena                                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -115,7 +115,7 @@ star no exige el pasado. Si hay commits viejos que no cumplen, dilo en el `packa
 
 El repo hace squash desde el título y la descripción, así que el título es el asunto del commit que llega a la base ([decisión 18](../decisiones.md)). Ningún hook lo ve, porque se escribe en GitHub.
 
-[`star init github`](arrancar-un-repo.md) escribe `.github/workflows/pr-title.yml`, que corre `star lint title` también cuando se edita el título. Le pasa el autor: a un PR de Dependabot no se le revisa el largo, que no deja acortar. Ese workflow usa `bunx star` después de `bun install --frozen-lockfile`, en un runner donde star ya está instalado; en tu máquina y en tus scripts, llámalo siempre por su ruta.
+[`star init github`](arrancar-un-repo.md) escribe `.github/workflows/pr-title.yml`, que corre `star lint title` también cuando se edita el título. Le pasa el autor: a un PR de Dependabot no se le revisa el largo, que no deja acortar. Ese workflow usa `bunx star` después de `bun install --frozen-lockfile`, en un runner donde star ya está instalado; a mano usas `bun star`, y en los scripts va [la ruta](instalacion.md#cómo-se-llama).
 
 Si tu app ya tiene ese archivo sin el autor, agrega `--author "$PR_AUTHOR"` y, en su `env`, `PR_AUTHOR: ${{ github.event.pull_request.user.login }}`.
 
