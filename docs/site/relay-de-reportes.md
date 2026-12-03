@@ -35,7 +35,20 @@ Agrega los scripts que star te muestra:
 }
 ```
 
-<div class="note m"><p><strong>Saca los tests del relay de <code>vp test</code>.</strong> Usan <code>bun:test</code> y Vitest no los puede cargar: limita <code>test.include</code> a las carpetas de tus tests, o excluye <code>relay/</code>. Corre <code>bun run relay:test</code> en la CI.</p></div>
+### Si la app usa Vite+
+
+Los tests del relay importan `bun:test`: `vp test` no los puede cargar y `vp check` no encuentra sus tipos, así que la puerta falla. Sácalos de los dos en `vite.config.ts`, sumando a lo que ya tengas:
+
+```ts
+import { configDefaults, defineConfig } from "vite-plus";
+
+export default defineConfig({
+  lint: { ignorePatterns: ["relay/**/*.test.ts"] },
+  test: { exclude: [...configDefaults.exclude, "relay/**"] },
+});
+```
+
+`init relay` te muestra estas líneas al terminar; no edita tu configuración. Si tu `test.include` ya se limita a las carpetas de tus tests, la línea de `test` sobra. Corre `bun run relay:test` en la CI.
 
 ## Configurarlo
 

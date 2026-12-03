@@ -60,7 +60,7 @@ import {
   uploadKey,
   writePubkey,
 } from "./updater-init.ts";
-import { appName, githubRepo, installRelay } from "./relay-init.ts";
+import { appName, githubRepo, installRelay, relayNextSteps } from "./relay-init.ts";
 import { verifyTag } from "./verify.ts";
 import { gitIn } from "./git.ts";
 import { HOOKS_DIR, inspectHooks, installHooks, lintCommits } from "./hooks.ts";
@@ -474,18 +474,7 @@ function initRelay(root: string, nameArg: string | undefined) {
     console.warn("! origin no es un repo de GitHub: completa REPO en relay/wrangler.toml.");
   const written = installRelay(root, { app, repo: repo ?? "dueño/repo" });
   for (const file of written) console.log(`  ${file}`);
-  console.log(
-    [
-      "",
-      `✓ El relay de ${app} quedó en relay/. Agrega a package.json:`,
-      "",
-      '  "relay:test": "bun test relay",',
-      '  "relay:deploy": "bunx wrangler deploy --config relay/wrangler.toml"',
-      "",
-      "y sigue relay/README.md para ponerlo en marcha: la cuenta de Cloudflare y",
-      "el token de GitHub los creas tú, y el token va directo a Cloudflare.",
-    ].join("\n"),
-  );
+  console.log(`\n${relayNextSteps(app)}`);
 }
 
 /**

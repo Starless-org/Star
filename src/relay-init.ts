@@ -60,6 +60,32 @@ export function render(text: string, values: { app: string; repo: string }): str
 }
 
 /**
+ * Lo que le toca a la persona después de copiar el relay. star no edita
+ * `vite.config.ts` (decisión 14), así que muestra qué excluir: los tests del
+ * relay importan `bun:test`, que `vp test` no puede cargar ni `vp check` tipar.
+ */
+export function relayNextSteps(app: string): string {
+  return [
+    `✓ El relay de ${app} quedó en relay/. Agrega a package.json:`,
+    "",
+    '  "relay:test": "bun test relay",',
+    '  "relay:deploy": "bunx wrangler deploy --config relay/wrangler.toml"',
+    "",
+    "Si la app usa Vite+, saca los tests del relay de vp test y vp check, o la",
+    "puerta falla. En vite.config.ts, sumando a lo que ya tengas:",
+    "",
+    '  import { configDefaults, defineConfig } from "vite-plus";',
+    "",
+    '  lint: { ignorePatterns: ["relay/**/*.test.ts"] },',
+    '  test: { exclude: [...configDefaults.exclude, "relay/**"] },',
+    "",
+    "Córrelos con bun run relay:test, también en la CI. Después sigue",
+    "relay/README.md para ponerlo en marcha: la cuenta de Cloudflare y el token de",
+    "GitHub los creas tú, y el token va directo a Cloudflare.",
+  ].join("\n");
+}
+
+/**
  * Copia la plantilla a `relay/` en la app.
  *
  * **No pisa un relay que ya existe** (decisión 14): Starless tiene el suyo, con

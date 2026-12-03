@@ -2,7 +2,14 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { appName, githubRepo, installRelay, RELAY_FILES, render } from "./relay-init.ts";
+import {
+  appName,
+  githubRepo,
+  installRelay,
+  RELAY_FILES,
+  relayNextSteps,
+  render,
+} from "./relay-init.ts";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -40,6 +47,15 @@ describe("appName", () => {
       ),
     ).toBe("starless-player");
     expect(appName(app({ "package.json": '{"name":"@flota/web-app"}' }))).toBe("web-app");
+  });
+});
+
+describe("relayNextSteps", () => {
+  it("dice qué scripts agregar y cómo sacar los tests del relay de la puerta", () => {
+    const text = relayNextSteps("demo");
+    expect(text).toContain('"relay:test": "bun test relay"');
+    expect(text).toContain('ignorePatterns: ["relay/**/*.test.ts"]');
+    expect(text).toContain('exclude: [...configDefaults.exclude, "relay/**"]');
   });
 });
 
