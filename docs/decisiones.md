@@ -419,20 +419,20 @@ revisaba mensajes, ramas y títulos, nunca qué archivos cambiaba un PR.
 - **La CI es la que frena.** El hook `pre-push` corre la misma regla contra
   `origin/<base>`, pero sólo existe en los clones con `star init hooks`.
 
-## 30. El paquete es `@starless-org/star`
+## 30. El paquete es `@starless/star`
 
 star se va a publicar en npm para que cualquiera lo pueda instalar, y `star`
 ahí es de otra persona. Reemplaza el nombre de la decisión 9.
 
 - **Cambia el paquete, no el comando.** Instalado, se sigue escribiendo `star`.
-- **El scope es el de la organización** y no el personal. Se cambia ahora, con
+- **El scope es el de la organización** y no el personal. En npm se llama
+  `starless`; en GitHub sigue siendo `Starless-org`. Se cambia ahora, con
   pocas apps usándolo: la ruta `node_modules/<paquete>/src/cli.ts` queda
   escrita en los hooks, los scripts y los workflows de cada una (decisión 21).
 - **`bunx star` sigue prohibido.** Sin instalar, el nombre seguro es el
-  completo: `@starless-org/star`.
+  completo: `@starless/star`.
 - **Licencia MIT, a nombre de Bairon Villar.** Starless todavía no es una
   entidad legal.
-- **Publicar en npm queda pendiente** (paso 12 del roadmap): falta crear la
-  organización y publicar. Mientras, se instala desde GitHub. Publicarlo no
-  lo vuelve genérico: las convenciones siguen siendo las de
-  [`alcance.md`](alcance.md).
+- **Publicar en npm queda pendiente** (paso 12 del roadmap). Mientras, se
+  instala desde GitHub. Publicarlo no lo vuelve genérico: las convenciones
+  siguen siendo las de [`alcance.md`](alcance.md).

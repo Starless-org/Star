@@ -19,7 +19,7 @@ Crear un issue requiere un token de GitHub, y un token dentro de una app lo pued
 ## Copiarlo a la app
 
 ```bash
-bun node_modules/@starless-org/star/src/cli.ts init relay
+bun node_modules/@starless/star/src/cli.ts init relay
 ```
 
 Copia el Worker, sus tests, `wrangler.toml` y un README a `relay/`. El nombre sale del `productName` de Tauri o del `name` del `package.json`; con `--name <nombre>` lo eliges tú. El repo sale de `origin`; si no es de GitHub, completa `REPO` a mano. Si ya existe `relay/`, no toca nada.

@@ -10,15 +10,15 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ### Cambiado
 
-- El paquete ahora se llama `@starless-org/star` (antes
+- El paquete ahora se llama `@starless/star` (antes
   `@baironvillar/star`); el comando sigue siendo `star`. Al subir a esta
   versión, en la app:
   1. `bun remove @baironvillar/star` y
      `bun add -d github:Starless-org/Star#v<versión>`.
   2. Cambia `node_modules/@baironvillar/star/` por
-     `node_modules/@starless-org/star/` en los scripts, las tareas de
+     `node_modules/@starless/star/` en los scripts, las tareas de
      `vite.config.ts` y los workflows.
-  3. `bun node_modules/@starless-org/star/src/cli.ts init hooks`, que
+  3. `bun node_modules/@starless/star/src/cli.ts init hooks`, que
      reemplaza los hooks (pregunta antes), y sube el `@v` de los workflows.
 
 ### Agregado

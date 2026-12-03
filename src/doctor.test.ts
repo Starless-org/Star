@@ -49,14 +49,14 @@ function app(files: Record<string, string> = {}): string {
     "package.json": JSON.stringify({
       name: "app",
       version: "0.2.0",
-      scripts: { release: "bun node_modules/@starless-org/star/src/cli.ts release" },
+      scripts: { release: "bun node_modules/@starless/star/src/cli.ts release" },
       devDependencies: { "vite-plus": "1.5.0" },
     }),
     "CHANGELOG.md": "# Changelog\n\n## [Sin publicar]\n\n## [0.2.0] - 2026-11-09\n\n- Algo.\n",
     ".githooks/commit-msg": hookScript("commit-msg"),
     ".githooks/pre-push": hookScript("pre-push"),
     "vite.config.ts":
-      'export default { run: { tasks: { release: { command: "bun node_modules/@starless-org/star/src/cli.ts release", cache: false } } } };\n',
+      'export default { run: { tasks: { release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false } } } };\n',
     ".github/workflows/ci.yml":
       'steps:\n  - run: bunx star lint commits "$A..$B"\n  - run: bunx star lint title "$T"\n',
     ".github/PULL_REQUEST_TEMPLATE.md": "## What\n",
@@ -136,12 +136,12 @@ describe("diagnose", () => {
     const git = fakeGit({ remoteBranchExists: () => true, getConfig: () => null });
     const findings = diagnose({ root, git, gh: gh() }).filter((f) => f.level !== "ok");
     expect(findings.map((f) => `${f.level} ${f.area} → ${f.fix ?? ""}`)).toEqual([
-      "error changelog → bun node_modules/@starless-org/star/src/cli.ts init changelog",
-      "warn hooks → bun node_modules/@starless-org/star/src/cli.ts init hooks",
-      "warn hooks → bun node_modules/@starless-org/star/src/cli.ts init hooks",
+      "error changelog → bun node_modules/@starless/star/src/cli.ts init changelog",
+      "warn hooks → bun node_modules/@starless/star/src/cli.ts init hooks",
+      "warn hooks → bun node_modules/@starless/star/src/cli.ts init hooks",
       "warn ci → un workflow que corra la puerta y bunx star lint commits, branch y title",
       "warn github → ",
-      "warn github → bun node_modules/@starless-org/star/src/cli.ts init github",
+      "warn github → bun node_modules/@starless/star/src/cli.ts init github",
     ]);
   });
 
@@ -189,7 +189,7 @@ describe("diagnose", () => {
     const git = healthyGit({ remoteBranchExists: (name) => name !== "main" });
     const found = diagnose({ root: app(), git, gh: gh() }).filter((f) => f.level === "error");
     expect(found.map((f) => `${f.message} → ${f.fix}`)).toEqual([
-      "origin no tiene main, donde llega cada versión → bun node_modules/@starless-org/star/src/cli.ts init github",
+      "origin no tiene main, donde llega cada versión → bun node_modules/@starless/star/src/cli.ts init github",
     ]);
   });
 
@@ -208,7 +208,7 @@ describe("diagnose", () => {
     expect(merge[0]?.message).toMatch(/no está como lo pide star/);
     expect(merge[0]?.message).toMatch(/merge commit: habilitado → deshabilitado/);
     expect(merge[0]?.message).toMatch(/asunto del squash: .* → el título del PR/);
-    expect(merge[0]?.fix).toBe("bun node_modules/@starless-org/star/src/cli.ts init github");
+    expect(merge[0]?.fix).toBe("bun node_modules/@starless/star/src/cli.ts init github");
   });
 
   it("si no puede leer los ajustes de merge, lo dice sin frenar", () => {
@@ -241,7 +241,7 @@ describe("scripts", () => {
         version: "0.2.0",
         scripts: {
           "hooks:install": "bunx star init hooks",
-          ok: "bun node_modules/@starless-org/star/src/cli.ts version",
+          ok: "bun node_modules/@starless/star/src/cli.ts version",
         },
         devDependencies: { "vite-plus": "1.5.0" },
       }),
@@ -250,7 +250,7 @@ describe("scripts", () => {
       (f) => f.area === "scripts",
     );
     expect(found.map((f) => `${f.level} ${f.message} → ${f.fix}`)).toEqual([
-      "warn hooks:install no llama a star por su ruta: con `bunx star`, sin bun install corre otro paquete de npm → usa `bun node_modules/@starless-org/star/src/cli.ts …`",
+      "warn hooks:install no llama a star por su ruta: con `bunx star`, sin bun install corre otro paquete de npm → usa `bun node_modules/@starless/star/src/cli.ts …`",
     ]);
   });
 });
@@ -259,14 +259,14 @@ describe("releaseTask", () => {
   it("exige cache: false, porque con caché la tarea corre sin terminal", () => {
     expect(
       releaseTask(
-        'release: { command: "bun node_modules/@starless-org/star/src/cli.ts release", cache: false },',
+        'release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false },',
       ).level,
     ).toBe("ok");
     expect(
-      releaseTask('release: "bun node_modules/@starless-org/star/src/cli.ts release",').level,
+      releaseTask('release: "bun node_modules/@starless/star/src/cli.ts release",').level,
     ).toBe("error");
     expect(
-      releaseTask('release: { command: "bun node_modules/@starless-org/star/src/cli.ts release" },')
+      releaseTask('release: { command: "bun node_modules/@starless/star/src/cli.ts release" },')
         .level,
     ).toBe("error");
     expect(releaseTask('release: { command: "./publish.sh", cache: false },').level).toBe("warn");
