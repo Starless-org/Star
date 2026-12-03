@@ -6,6 +6,10 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.1] - 2026-12-03
+
+> A mano, star ahora se usa con bun star
+
 ### Cambiado
 
 - A mano, star se usa con `bun star <comando>` en la app que lo tiene
