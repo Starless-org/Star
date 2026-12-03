@@ -6,7 +6,7 @@ import { StarError } from "./errors.ts";
 import type { Gh } from "./gh.ts";
 import type { Git } from "./git.ts";
 import { HOOK_NAMES, HOOKS_DIR, inspectHooks } from "./hooks.ts";
-import { STAR } from "./command.ts";
+import { LINTS_TITLE, STAR } from "./command.ts";
 import { mergeChanges } from "./merge-settings.ts";
 import { MAIN } from "./release.ts";
 import { declaredInputs, STAR_USES, starWorkflowUses } from "./workflow-inputs.ts";
@@ -253,7 +253,7 @@ function ci(root: string, gh: Gh): Finding[] {
   // Con los ajustes que pide star, el título del PR es el asunto del commit
   // que llega a la base. Un título fuera de la convención no lo frena ningún
   // hook: se escribe en GitHub.
-  if (!texts.some((t) => /(?:\bstar|cli\.ts)\s+lint\s+title\b/.test(t))) {
+  if (!texts.some((t) => LINTS_TITLE.test(t))) {
     findings.push(
       warn(
         "ci",
