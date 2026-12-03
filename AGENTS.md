@@ -67,6 +67,7 @@ src/testing/            dobles para los tests
 src/manifests/          un adaptador por formato, sobre texto: read y write sin tocar el disco
 src/changelog.ts        la sección de una versión, escrita una sola vez
 src/json-text.ts        ubicar una clave de primer nivel en un JSON sin reformatearlo
+docs/site/              las guías y fichas que publica la web de star (decisión 28)
 templates/relay/        el Worker que recibe los reportes de las apps
 templates/github/       el workflow del título y la plantilla de PR que escribe init github
 .github/workflows/      verify.yml, web-release.yml y tauri-release.yml son reutilizables;

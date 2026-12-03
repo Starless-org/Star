@@ -6,6 +6,18 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+> La web de star se actualiza sola con cada versión
+
+### Agregado
+
+- `"star": { "changelogSummary": true }` hace que `star verify` y
+  `star release` avisen cuando las notas de una versión no empiezan con su
+  resumen: una línea `> …` de hasta 90 caracteres justo bajo el encabezado.
+  Sólo avisan, y sin la clave nada cambia.
+- Las guías de star viven en `docs/site/`, y la web las publica desde el tag de
+  cada versión estable, junto con el alcance, las decisiones, el roadmap y este
+  changelog.
+
 ## [0.8.4] - 2026-12-03
 
 ### Corregido

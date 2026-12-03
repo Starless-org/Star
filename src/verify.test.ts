@@ -102,6 +102,18 @@ describe("verifyTag con git de verdad", { timeout: 60_000 }, () => {
     expect(ran).toEqual([]);
   });
 
+  it("avisa sin frenar si la app pide resumen y las notas no lo traen", () => {
+    const root = tagged();
+    writeFileSync(
+      join(root, "package.json"),
+      JSON.stringify({ version: "0.2.0", star: { gate: ["vp check"], changelogSummary: true } }),
+    );
+    const logs: string[] = [];
+    const { deps: d } = deps(root);
+    verifyTag({ ...d, log: (message: string) => void logs.push(message) }, "v0.2.0");
+    expect(logs.join("\n")).toMatch(/! las notas de la 0\.2\.0 no empiezan con un resumen/);
+  });
+
   it("si la puerta falla, la versión no sale", () => {
     const { deps: d } = deps(tagged(), false);
     expect(() => verifyTag(d, "v0.2.0")).toThrow(/la puerta falló/);

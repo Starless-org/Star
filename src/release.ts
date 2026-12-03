@@ -1,6 +1,12 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { changelogSection, copyUnreleased, promoteUnreleased, readChangelog } from "./changelog.ts";
+import {
+  changelogSection,
+  copyUnreleased,
+  promoteUnreleased,
+  readChangelog,
+  summaryProblem,
+} from "./changelog.ts";
 import { type Clock, waitForChecks } from "./ci-wait.ts";
 import { STAR } from "./command.ts";
 import { readConfig } from "./config.ts";
@@ -128,6 +134,8 @@ export function checkPrepare(input: {
   changelog: string;
   today: string;
   gate: string[] | null;
+  /** Si se avisa cuando las notas no traen su resumen (`star.changelogSummary`). */
+  summary?: boolean;
   git: Git;
 }): PrepareCheck {
   const { entries, current, next, base, changelog, git } = input;
@@ -203,6 +211,9 @@ export function checkPrepare(input: {
     );
   }
 
+  const summary = notes && input.summary ? summaryProblem(notes, next) : null;
+  if (summary) warnings.push(summary);
+
   if (input.gate === null) {
     problems.push(
       'no sé qué correr antes de publicar. Configura "star": { "gate": [...] } en package.json (por ejemplo "biome check" y "bun test").',
@@ -238,6 +249,7 @@ export async function prepareRelease(
     changelog: readChangelog(root),
     today: deps.today(),
     gate: config.gate,
+    summary: config.changelogSummary,
     git,
   });
 
