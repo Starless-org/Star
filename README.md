@@ -27,7 +27,7 @@ después de usarlo en dos o tres apps queda pulido, se publica.
 
 ## Por qué existe
 
-[Starless](https://github.com/baironvillar/Starless) ya resolvió el flujo de
+[Starless](https://github.com/Starless-org/StarMusic) ya resolvió el flujo de
 releases, pero pegado a esa app: unas 3.000 líneas de scripts y workflows con
 el nombre de la app escrito adentro, sólo para Windows y en PowerShell. Cada app
 nueva tendría que copiarlas y adaptarlas, y cada arreglo habría que hacerlo en
@@ -79,15 +79,15 @@ de [`docs/decisiones.md`](docs/decisiones.md)).
 Cada pieza del kit tiene que servirle a una app real. Si no le sirve a ninguna,
 no se construye.
 
-| App                                                  | Tipo                 | Qué usa                 | Cuándo  |
-| ---------------------------------------------------- | -------------------- | ----------------------- | ------- |
-| [flotas](https://github.com/baironvillar/flotas)     | SaaS web (Vite+)     | núcleo + target `web`   | primero |
-| [Starless](https://github.com/baironvillar/Starless) | Escritorio (Tauri 2) | núcleo + target `tauri` | después |
+| App                                                   | Tipo                 | Qué usa                 | Cuándo  |
+| ----------------------------------------------------- | -------------------- | ----------------------- | ------- |
+| [flotas](https://github.com/baironvillar/flotas)      | SaaS web (Vite+)     | núcleo + target `web`   | primero |
+| [Starless](https://github.com/Starless-org/StarMusic) | Escritorio (Tauri 2) | núcleo + target `tauri` | después |
 
 ## Cómo se usaría (previsto, no implementado)
 
 ```bash
-bun add -d github:baironvillar/star#v0.1.0
+bun add -d github:Starless-org/Star#v0.8.4
 bun node_modules/@baironvillar/star/src/cli.ts init hooks    # commit-msg y pre-push
 bun node_modules/@baironvillar/star/src/cli.ts doctor         # qué falta o está mal
 bun node_modules/@baironvillar/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
@@ -112,7 +112,7 @@ on:
     tags: ["v*"]
 jobs:
   verify:
-    uses: baironvillar/star/.github/workflows/verify.yml@v0.3.0
+    uses: Starless-org/Star/.github/workflows/verify.yml@v0.8.4
   build:
     needs: verify
     # lo propio de la app: build, imagen Docker; sube sus archivos con
@@ -121,7 +121,7 @@ jobs:
     needs: [verify, build]
     permissions:
       contents: write
-    uses: baironvillar/star/.github/workflows/web-release.yml@v0.3.0
+    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.8.4
     with:
       version: ${{ needs.verify.outputs.version }}
       assets: web-bundle

@@ -48,15 +48,23 @@ export type StarWorkflowUse = {
 };
 
 /**
+ * Una línea `uses:` que llama a un workflow de star: sangría, archivo y
+ * versión. Acepta también el dueño anterior, que las apps pueden tener escrito.
+ * GitHub no distingue mayúsculas en el dueño ni en el repo.
+ */
+export const STAR_USES =
+  /^(\s*)uses:\s*(?:starless-org|baironvillar)\/star\/\.github\/workflows\/([\w.-]+)@v(\S+)/i;
+
+/**
  * Los jobs de una app que llaman a un workflow de star
- * (`uses: baironvillar/star/.github/workflows/x.yml@v0.7.0`), con lo que le
+ * (`uses: Starless-org/Star/.github/workflows/x.yml@v0.7.0`), con lo que le
  * pasan en `with:`.
  */
 export function starWorkflowUses(text: string): StarWorkflowUse[] {
   const lines = text.split(/\r?\n/);
   const found: StarWorkflowUse[] = [];
   lines.forEach((line, at) => {
-    const m = /^(\s*)uses:\s*baironvillar\/star\/\.github\/workflows\/([\w.-]+)@v(\S+)/.exec(line);
+    const m = STAR_USES.exec(line);
     if (!m) return;
     const indent = (m[1] ?? "").length;
     // El job son las líneas contiguas con esa sangría o más profunda.

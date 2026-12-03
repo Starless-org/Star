@@ -6,6 +6,15 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.8.4] - 2026-12-03
+
+### Corregido
+
+- El repo de star ahora es `Starless-org/Star`. `star doctor` reconoce los
+  workflows llamados con ese nombre (y todavía con el anterior) y lee desde ahí
+  los inputs de cada versión. El README muestra la instalación y los `uses:`
+  con el nombre nuevo; el paquete sigue siendo `@baironvillar/star`.
+
 ## [0.8.3] - 2026-11-30
 
 ### Corregido
