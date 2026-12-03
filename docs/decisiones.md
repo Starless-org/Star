@@ -59,6 +59,8 @@ distribuciones de Linux existe un archivador de cintas con el mismo nombre; como
 el kit se instala como dependencia de desarrollo, dentro de `vp run` y `bunx`
 gana el binario local.
 
+El nombre del paquete cambió: ver la decisión 30.
+
 ## 10. Repo público
 
 Un workflow reutilizable en un repo público se llama desde cualquier repo sin
@@ -416,3 +418,19 @@ revisaba mensajes, ramas y títulos, nunca qué archivos cambiaba un PR.
   mientras tanto, ese cambio no es de la rama.
 - **La CI es la que frena.** El hook `pre-push` corre la misma regla contra
   `origin/<base>`, pero sólo existe en los clones con `star init hooks`.
+
+## 30. El paquete es `@starless-org/star`
+
+star se va a publicar en npm para que cualquiera lo pueda instalar, y `star`
+ahí es de otra persona. Reemplaza el nombre de la decisión 9.
+
+- **Cambia el paquete, no el comando.** Instalado, se sigue escribiendo `star`.
+- **El scope es el de la organización** y no el personal. Se cambia ahora, con
+  pocas apps usándolo: la ruta `node_modules/<paquete>/src/cli.ts` queda
+  escrita en los hooks, los scripts y los workflows de cada una (decisión 21).
+- **`bunx star` sigue prohibido.** Sin instalar, el nombre seguro es el
+  completo: `@starless-org/star`.
+- **Publicar en npm queda pendiente** (paso 12 del roadmap): falta la licencia
+  y crear la organización. Mientras, se instala desde GitHub. Publicarlo no
+  lo vuelve genérico: las convenciones siguen siendo las de
+  [`alcance.md`](alcance.md).

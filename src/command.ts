@@ -13,6 +13,9 @@ import pkg from "../package.json" with { type: "json" };
  */
 export const STAR_CLI = `node_modules/${pkg.name}/src/cli.ts`;
 
+/** El nombre del paquete, como queda en `node_modules` de la app. */
+export const PACKAGE = pkg.name;
+
 /** El comando entero, para scripts, tareas y los mensajes que sugieren uno. */
 export const STAR = `bun ${STAR_CLI}`;
 

@@ -12,7 +12,7 @@ order: 5
 - Un `package.json` con star [instalado](instalacion.md).
 
 ```bash
-bun node_modules/@baironvillar/star/src/cli.ts init github
+bun node_modules/@starless-org/star/src/cli.ts init github
 ```
 
 La base es `develop`, salvo que la [configuración](instalacion.md#configuración) diga otra. star muestra lo que va a hacer y pregunta una vez. Sin terminal donde contestar, hace falta `--yes`. Si todo está en orden, lo dice y no toca nada.
@@ -81,5 +81,5 @@ El workflow del título corre `bun install --frozen-lockfile`: el primer PR tien
 Para revisar cómo quedó:
 
 ```bash
-bun node_modules/@baironvillar/star/src/cli.ts doctor
+bun node_modules/@starless-org/star/src/cli.ts doctor
 ```

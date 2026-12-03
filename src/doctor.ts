@@ -6,7 +6,7 @@ import { StarError } from "./errors.ts";
 import type { Gh } from "./gh.ts";
 import type { Git } from "./git.ts";
 import { HOOK_NAMES, HOOKS_DIR, inspectHooks } from "./hooks.ts";
-import { LINTS_TITLE, STAR } from "./command.ts";
+import { LINTS_TITLE, PACKAGE, STAR } from "./command.ts";
 import { mergeChanges } from "./merge-settings.ts";
 import { MAIN } from "./release.ts";
 import { declaredInputs, STAR_USES, starWorkflowUses } from "./workflow-inputs.ts";
@@ -281,7 +281,7 @@ export function starWorkflowRefs(text: string): string[] {
 function workflowVersions(root: string, texts: string[]): Finding[] {
   const refs = [...new Set(texts.flatMap(starWorkflowRefs))];
   if (refs.length === 0) return [];
-  const installed = join(root, "node_modules", "@baironvillar", "star", "package.json");
+  const installed = join(root, "node_modules", PACKAGE, "package.json");
   if (!existsSync(installed)) {
     return [warn("ci", "los workflows usan star, pero no está instalado", "bun install")];
   }
