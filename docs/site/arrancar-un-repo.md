@@ -42,7 +42,7 @@ En un repo vacío, el commit inicial lleva sólo los archivos de star, aunque te
 | `.github/workflows/pr-title.yml`   | Revisa el título de cada PR ([convenciones](hooks-y-convenciones.md)). |
 | `.github/PULL_REQUEST_TEMPLATE.md` | La plantilla: la descripción es el cuerpo del commit en la base.       |
 
-Sólo escribe los que faltan: uno que ya existe es de la app. El workflow del título tampoco se escribe si otro workflow ya tiene `star lint title`.
+Sólo escribe los que faltan: uno que ya existe es de la app. El workflow del título tampoco se escribe si otro workflow ya lo revisa con star, llamado por su ruta (`…/cli.ts lint title`) o como `star lint title`.
 
 ## Los ajustes del repo
 
