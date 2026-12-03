@@ -18,6 +18,13 @@ siguen [SemVer](https://semver.org/lang/es/).
   `origin/<base>`, pero la que frena a todos es la CI, porque un hook sólo
   existe en los clones que corrieron `star init hooks`.
 
+### Corregido
+
+- `star init relay` dice qué agregar a `vite.config.ts` para que `vp test` y
+  `vp check` no revisen los tests del relay, que importan `bun:test` y hacían
+  fallar la puerta. Si ya copiaste el relay, las líneas están en la guía del
+  relay de reportes.
+
 ## [0.9.0] - 2026-12-03
 
 > La web de star se actualiza sola con cada versión
