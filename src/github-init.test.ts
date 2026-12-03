@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
+import { STAR } from "./command.ts";
 import type { Gh } from "./gh.ts";
 import { gitIn } from "./git.ts";
 import {
@@ -121,6 +122,16 @@ describe("missingFiles", () => {
     );
     expect(missingFiles(root)).toEqual([]);
   });
+
+  it("reconoce la revisión del título cuando el workflow llama a star por su ruta", () => {
+    const root = tempDir();
+    mkdirSync(join(root, ".github", "workflows"), { recursive: true });
+    writeFileSync(
+      join(root, ".github", "workflows", "ci.yml"),
+      `steps:\n  - run: ${STAR} lint title "$T"\n`,
+    );
+    expect(missingFiles(root).map((f) => f.path)).toEqual([".github/PULL_REQUEST_TEMPLATE.md"]);
+  });
 });
 
 describe("describePlan", () => {
@@ -213,6 +224,28 @@ describe("applyGithub con git", { timeout: 60_000 }, () => {
         default_branch: "develop",
       },
     ]);
+  });
+
+  it("un repo vacío con un workflow propio que revisa el título: no pide el que no escribió", async () => {
+    const { work, origin } = emptyRepo("docs/foundations");
+    mkdirSync(join(work, ".github", "workflows"), { recursive: true });
+    writeFileSync(join(work, ".github", "workflows", "ci.yml"), 'run: bunx star lint title "$T"\n');
+    const gitW = gitIn(work);
+    const gh = fakeGh();
+
+    const result = await applyGithub(
+      planGithub(work, gitW, gh, "develop"),
+      work,
+      gitW,
+      gh,
+      "develop",
+    );
+
+    expect(result).toEqual({ uncommitted: [], onProtected: null });
+    // El workflow de la app no es de star: no entra al commit inicial.
+    expect(git(origin, "ls-tree", "-r", "--name-only", "main")).toBe(
+      ".github/PULL_REQUEST_TEMPLATE.md",
+    );
   });
 
   it("si estaba parado en main, lo avisa: ahí no se commitea", async () => {

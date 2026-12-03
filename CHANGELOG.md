@@ -18,6 +18,15 @@ siguen [SemVer](https://semver.org/lang/es/).
   `origin/<base>`, pero la que frena a todos es la CI, porque un hook sólo
   existe en los clones que corrieron `star init hooks`.
 
+### Corregido
+
+- `star init github` reconoce un workflow que revisa el título del PR llamando
+  a star por su ruta (`…/cli.ts lint title`), y ya no escribe un segundo
+  `pr-title.yml`.
+- En un repo vacío cuyo título del PR ya lo revisa un workflow propio,
+  `star init github` ya no falla al armar el commit inicial buscando el
+  `pr-title.yml` que no escribió.
+
 ## [0.9.0] - 2026-12-03
 
 > La web de star se actualiza sola con cada versión
