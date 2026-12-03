@@ -21,7 +21,8 @@
  *   star hook <nombre> [args]       lo que corre un hook de git (no se llama a mano)
  *   star lint commits [rango]       revisa los mensajes de commit (CI)
  *   star lint branch <rama>         revisa el nombre de una rama (CI)
- *   star lint title <título>        revisa el título de un PR, el asunto del squash (CI)
+ *   star lint title <título>        revisa el título de un PR, el asunto del squash (CI);
+ *                                   con --author <login>, a Dependabot no se le revisa el largo
  *   star lint changes <rango>       lo que sólo cambia una rama release/<versión> (CI)
  *   star doctor                     qué falta o está mal en la app
  *   star verify <tag>               todo lo que se revisa antes de construir un tag (CI)
@@ -131,7 +132,10 @@ Uso:
   star lint commits [rango]    revisa los mensajes de base..head, o de un commit
   star lint branch <rama>      revisa el nombre de una rama; con --into <base>,
                                también hacia dónde va el pull request
-  star lint title <título>     revisa el título de un PR: es el asunto del squash
+  star lint title <título>     revisa el título de un PR: es el asunto del squash.
+                               Con --author <login>, el de quien lo abrió: al
+                               de Dependabot no se le revisa el largo, que no
+                               deja acortar
   star lint changes <rango>    revisa los archivos de base..head: si la rama no
                                es release/<versión>, no puede cambiar la versión
                                de un manifiesto, los archivos de
@@ -611,9 +615,9 @@ function lint(
   root: string,
   what: string | undefined,
   arg: string | undefined,
-  into?: string,
-  branchArg?: string,
+  options: { into?: string; author?: string; branch?: string } = {},
 ) {
+  const { into, author, branch: branchArg } = options;
   switch (what) {
     case "commits": {
       const { onlyTip, results } = lintCommits(gitIn(root), arg ?? "HEAD", readConfig(root).lint);
@@ -652,7 +656,7 @@ function lint(
       // la CI), no se le pregunta a GitHub: así se prueba sin red.
       if (arg === undefined)
         throw new StarError('falta el título: `star lint title "feat: algo"`.');
-      const verdict = checkTitle(arg);
+      const verdict = checkTitle(arg, { author });
       if (!verdict.ok) {
         throw new StarError(
           `El título del PR no cumple la convención: ${verdict.reason}.\n\n  título: "${arg.trim()}"\n\nAl mergear con squash, el título es el asunto del commit que llega a la base.\nCámbialo en GitHub; la CI vuelve a correr sola.\n\n${SUBJECT_HELP}`,
@@ -751,6 +755,7 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
   const importFrom = takeOption(args, "--import");
   const name = takeOption(args, "--name");
   const branchOption = takeOption(args, "--branch");
+  const author = takeOption(args, "--author");
   const [command, sub, arg] = args;
 
   switch (command) {
@@ -800,7 +805,7 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
     case "hook":
       return hook(root, sub, arg);
     case "lint":
-      return lint(root, sub, arg, into, branchOption);
+      return lint(root, sub, arg, { into, author, branch: branchOption });
     case "doctor":
       return doctor(root);
     case "verify":

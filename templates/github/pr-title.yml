@@ -26,7 +26,9 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       # Por env y no interpolado: el título lo escribe quien abre el PR, y
-      # dentro de `run:` sería código.
-      - run: bunx star lint title "$PR_TITLE"
+      # dentro de `run:` sería código. El autor deja pasar el título largo de
+      # Dependabot, que no se puede acortar.
+      - run: bunx star lint title "$PR_TITLE" --author "$PR_AUTHOR"
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}

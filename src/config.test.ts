@@ -26,6 +26,7 @@ describe("readConfig", () => {
       confirmRelease: true,
       ignoreChecks: [],
       releaseOnly: [],
+      changelogSummary: false,
     });
   });
 
@@ -42,6 +43,7 @@ describe("readConfig", () => {
       confirmRelease: true,
       ignoreChecks: [],
       releaseOnly: [],
+      changelogSummary: false,
     });
     expect(readConfig(withPackage({ star: { gate: ["biome check", "bun test"] } })).gate).toEqual([
       "biome check",

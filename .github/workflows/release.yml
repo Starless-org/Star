@@ -31,3 +31,26 @@ jobs:
     with:
       version: ${{ needs.verify.outputs.version }}
       publish: ${{ needs.verify.outputs.publish }}
+
+  # La web de star lee de este repo al compilar, desde la última release estable
+  # (decisión 28). Esto le pide que compile de nuevo; vive acá y no en un
+  # workflow reutilizable porque desplegar no es del kit. Nada de esto puede
+  # hacer fallar una release que ya salió: la web además revisa una vez al día.
+  web:
+    name: Avisar a la web
+    needs: [verify, release]
+    if: needs.verify.outputs.prerelease != 'true' && needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      # Token de grano fino: sólo Actions (escritura) en Starless-org/Starless.
+      GH_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+    steps:
+      - name: Disparar el deploy de la web
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::Sin el secreto WEB_DEPLOY_TOKEN: la web se actualiza en su revisión diaria."
+            exit 0
+          fi
+          gh workflow run deploy.yml --repo Starless-org/Starless --ref main ||
+            echo "::warning::No se pudo disparar el deploy de la web. Revisa WEB_DEPLOY_TOKEN."

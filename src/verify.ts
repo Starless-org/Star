@@ -1,4 +1,4 @@
-import { changelogSection, readChangelog } from "./changelog.ts";
+import { changelogSection, readChangelog, summaryProblem } from "./changelog.ts";
 import { readConfig } from "./config.ts";
 import { subjectOf } from "./conventions.ts";
 import { StarError } from "./errors.ts";
@@ -63,7 +63,10 @@ export function verifyTag(
   if (!notes) throw new StarError(`CHANGELOG.md no tiene notas en "## [${version}]".`);
   log(`✓ CHANGELOG.md tiene las notas de la ${version}`);
 
-  const { gate } = readConfig(root);
+  const { gate, changelogSummary } = readConfig(root);
+  // Sólo avisa: el tag ya está empujado, y frenar acá obligaría a moverlo.
+  const summary = changelogSummary ? summaryProblem(notes, version) : null;
+  if (summary) log(`! ${summary}`);
   if (gate === null) {
     throw new StarError(
       'no hay puerta: la app no usa Vite+. Dile cuál es en package.json: "star": { "gate": [...] }.',

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   changelogSection,
+  changelogSummary,
   copyUnreleased,
   promoteUnreleased,
   publishedPart,
+  summaryProblem,
   today,
 } from "./changelog.ts";
 
@@ -132,5 +134,33 @@ describe("publishedPart", () => {
     const text = "# C\r\n\r\n## [Sin publicar]\r\n\r\n- Uno.\r\n\r\n## [0.6.0]\r\n\r\n- x\r\n";
     expect(publishedPart(text)).toBe("# C\n\n## [0.6.0]\n\n- x\n");
     expect(publishedPart("# C\n\n## [0.6.0]\n")).toBe("# C\n\n## [0.6.0]\n");
+  });
+});
+
+describe("el resumen de una versión", () => {
+  const unreleased =
+    "# Changelog\n\n## [Sin publicar]\n\n> Algo nuevo\n\n### Agregado\n\n- Algo.\n";
+
+  it("es la cita de una línea con la que empiezan las notas", () => {
+    expect(changelogSummary("> Algo nuevo\r\n\r\n- Algo.")).toBe("Algo nuevo");
+    expect(changelogSummary("> Algo nuevo")).toBe("Algo nuevo");
+  });
+
+  it("no vale una cita de dos líneas ni una que no abre las notas", () => {
+    expect(changelogSummary("> Algo\n> que sigue")).toBeNull();
+    expect(changelogSummary("### Agregado\n\n> Algo")).toBeNull();
+  });
+
+  it("avisa si falta o si no cabe en la portada", () => {
+    expect(summaryProblem("- Algo.", "0.2.0")).toMatch(/no empiezan con un resumen/);
+    expect(summaryProblem(`> ${"a".repeat(91)}`, "0.2.0")).toMatch(/91 caracteres/);
+    expect(summaryProblem(`> ${"a".repeat(90)}`, "0.2.0")).toBeNull();
+  });
+
+  it("viaja con las notas al promover lo sin publicar y al copiarlo a una beta", () => {
+    for (const write of [promoteUnreleased, copyUnreleased]) {
+      const next = write(unreleased, "0.2.0", "2026-12-03") ?? "";
+      expect(changelogSummary(changelogSection(next, "0.2.0") ?? "")).toBe("Algo nuevo");
+    }
   });
 });

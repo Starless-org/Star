@@ -31,6 +31,11 @@ export type Config = {
    * al final.
    */
   releaseOnly: string[];
+  /**
+   * Si `star verify` y `star release` avisan cuando las notas de una versión no
+   * empiezan con su resumen de una línea. Sólo avisan: nunca frenan.
+   */
+  changelogSummary: boolean;
 };
 
 type PackageJson = {
@@ -42,6 +47,7 @@ type PackageJson = {
     confirmRelease?: unknown;
     ignoreChecks?: unknown;
     releaseOnly?: unknown;
+    changelogSummary?: unknown;
   };
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -115,6 +121,10 @@ export function readConfig(root: string): Config {
     throw new StarError('"star.releaseOnly" en package.json tiene que ser una lista de rutas.');
   }
 
+  if (star.changelogSummary !== undefined && typeof star.changelogSummary !== "boolean") {
+    throw new StarError('"star.changelogSummary" en package.json tiene que ser true o false.');
+  }
+
   return {
     base: star.base ?? "develop",
     gate,
@@ -123,5 +133,6 @@ export function readConfig(root: string): Config {
     confirmRelease: star.confirmRelease ?? true,
     ignoreChecks: (star.ignoreChecks as string[] | undefined) ?? [],
     releaseOnly: (star.releaseOnly as string[] | undefined) ?? [],
+    changelogSummary: star.changelogSummary ?? false,
   };
 }
