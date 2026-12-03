@@ -135,6 +135,8 @@ jobs:
 - [`docs/arquitectura.md`](docs/arquitectura.md): estructura del repo, piezas y
   cómo las instala una app.
 - [`docs/decisiones.md`](docs/decisiones.md): las decisiones tomadas y por qué.
+- [`docs/site/`](docs/site/): las guías que publica
+  [la web de star](https://starless-org.pages.dev/star).
 - [`docs/diagnostico-starless.md`](docs/diagnostico-starless.md): qué se lleva
   de Star Music y qué se mejora.
 - [`ROADMAP.md`](ROADMAP.md): el plan por pasos.
