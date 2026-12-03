@@ -22,8 +22,9 @@ los tests en verde, la rama correcta, el tag libre. Después del push del tag, l
 CI hace el resto con un workflow reutilizable que cada app llama en unas diez
 líneas, en vez de copiar cientos de líneas de YAML.
 
-No es una librería pública. Está hecho para mis apps y mi forma de trabajar. Si
-después de usarlo en dos o tres apps queda pulido, se publica.
+Está en npm como `@starless/star`, con licencia MIT, y cualquiera lo puede
+instalar. Pero está hecho para mis apps y mi forma de trabajar: las
+convenciones no son genéricas.
 
 ## Por qué existe
 
@@ -121,7 +122,7 @@ no se construye.
 ## Cómo se usaría (previsto, no implementado)
 
 ```bash
-bun add -d github:Starless-org/Star#v0.10.0
+bun add -d -E @starless/star@0.10.0
 bun node_modules/@starless/star/src/cli.ts init hooks    # commit-msg y pre-push
 bun node_modules/@starless/star/src/cli.ts doctor         # qué falta o está mal
 bun node_modules/@starless/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR

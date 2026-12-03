@@ -51,4 +51,5 @@ actualiza `star release finish` (decisiones 19 y 20).
 10. **Plugin de Tauri** (crate + paquete npm): actualizaciones, "qué hay de
     nuevo", crashes y feedback.
 11. **macOS:** firma y notarización.
-12. **Publicar** en npm con `vp pack`, si después de dos o tres apps quedó pulido.
+12. 🔶 **Publicar** en npm. Hecho: `@starless/star` desde la 0.10.0, publicado a
+    mano. Falta: `vp pack`, para que corra también con Node.

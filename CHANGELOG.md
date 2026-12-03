@@ -6,6 +6,12 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- star está en npm como `@starless/star`:
+  `bun add -d -E @starless/star@<versión>`. Instalar desde GitHub sigue
+  sirviendo.
+
 ## [0.10.0] - 2026-12-03
 
 > star revisa que sólo una release cambie la versión
