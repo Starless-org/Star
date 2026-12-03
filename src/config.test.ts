@@ -25,6 +25,7 @@ describe("readConfig", () => {
       autoMerge: false,
       confirmRelease: true,
       ignoreChecks: [],
+      releaseOnly: [],
       changelogSummary: false,
     });
   });
@@ -41,6 +42,7 @@ describe("readConfig", () => {
       autoMerge: false,
       confirmRelease: true,
       ignoreChecks: [],
+      releaseOnly: [],
       changelogSummary: false,
     });
     expect(readConfig(withPackage({ star: { gate: ["biome check", "bun test"] } })).gate).toEqual([
@@ -67,6 +69,14 @@ describe("readConfig", () => {
       "Vercel",
     ]);
     expect(() => readConfig(withPackage({ star: { ignoreChecks: "Vercel" } }))).toThrow(StarError);
+  });
+
+  it("lee releaseOnly, que por defecto no tiene archivos", () => {
+    expect(readConfig(withPackage({})).releaseOnly).toEqual([]);
+    expect(
+      readConfig(withPackage({ star: { releaseOnly: ["src/lib/changelog.ts"] } })).releaseOnly,
+    ).toEqual(["src/lib/changelog.ts"]);
+    expect(() => readConfig(withPackage({ star: { releaseOnly: "src/x.ts" } }))).toThrow(StarError);
   });
 
   it("lee la historia que el lint no revisa", () => {

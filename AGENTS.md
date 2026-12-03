@@ -54,6 +54,7 @@ src/verify.ts           star verify: todo lo que se revisa antes de construir un
 src/updater.ts          star release check: latest.json y firmas de una release de escritorio
 src/doctor.ts           star doctor: qué le falta a la app para publicar con star
 src/conventions.ts      las reglas de commits, ramas y títulos de PR, escritas una sola vez
+src/changes.ts          star lint changes: lo que sólo cambia una rama release/<versión>
 src/hooks.ts            star init hooks y star hook: los hooks de git que llaman a esas reglas
 src/updater-init.ts     star init updater: llave del updater, respaldo fuera del repo y secreto
 src/relay-init.ts       star init relay: copia la plantilla de templates/relay a la app

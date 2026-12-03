@@ -4,6 +4,7 @@ import {
   changelogSummary,
   copyUnreleased,
   promoteUnreleased,
+  publishedPart,
   summaryProblem,
   today,
 } from "./changelog.ts";
@@ -125,6 +126,14 @@ describe("copyUnreleased", () => {
     expect(
       copyUnreleased("# C\n\n## [Sin publicar]\n\n## [0.6.0]\n\n- x\n", "0.7.0-beta.1", "d"),
     ).toBeNull();
+  });
+});
+
+describe("publishedPart", () => {
+  it("saca lo sin publicar, encabezado incluido, y deja la historia", () => {
+    const text = "# C\r\n\r\n## [Sin publicar]\r\n\r\n- Uno.\r\n\r\n## [0.6.0]\r\n\r\n- x\r\n";
+    expect(publishedPart(text)).toBe("# C\n\n## [0.6.0]\n\n- x\n");
+    expect(publishedPart("# C\n\n## [0.6.0]\n")).toBe("# C\n\n## [0.6.0]\n");
   });
 });
 

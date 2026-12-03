@@ -34,8 +34,8 @@ star no compila ni reemplaza a las herramientas oficiales. Su valor está en lo 
 
 ## Dos capas
 
-- **El núcleo, para cualquier app con Vite:** versión, changelog, `star release`, los hooks de git, `star doctor` y el workflow reutilizable `verify.yml`.
-- **Los targets, lo que se publica:** `web` crea la release con las notas y los assets de la app; `tauri` construye con `tauri-action` en Windows y Linux, maneja las llaves del updater y verifica `latest.json`.
+- **El núcleo, para cualquier app con Vite:** versión, changelog, `star release`, [los hooks de git](hooks-y-convenciones.md), `star doctor` y el workflow reutilizable `verify.yml`.
+- **Los targets, lo que se publica:** [`web`](app-web.md) crea la release con las notas y los assets de la app; [`tauri`](app-de-escritorio.md) construye con `tauri-action` en Windows y Linux, maneja las llaves del updater y verifica `latest.json`.
 
 La app se detecta sola: si tiene `src-tauri/`, es de escritorio; si no, es web.
 

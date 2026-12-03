@@ -6,6 +6,47 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-03
+
+> star revisa que sólo una release cambie la versión
+
+### Cambiado
+
+- El paquete ahora se llama `@starless/star` (antes
+  `@baironvillar/star`); el comando sigue siendo `star`. Al subir a esta
+  versión, en la app:
+  1. `bun remove @baironvillar/star` y
+     `bun add -d github:Starless-org/Star#v<versión>`.
+  2. Cambia `node_modules/@baironvillar/star/` por
+     `node_modules/@starless/star/` en los scripts, las tareas de
+     `vite.config.ts` y los workflows.
+  3. `bun node_modules/@starless/star/src/cli.ts init hooks`, que
+     reemplaza los hooks (pregunta antes), y sube el `@v` de los workflows.
+
+### Agregado
+
+- star tiene licencia MIT.
+- `star lint changes <base>..<head> --branch <rama>`: una rama que no es
+  `release/<versión>` no puede cambiar la versión de un manifiesto, los
+  archivos de `"star": { "releaseOnly": [...] }` ni lo publicado de
+  `CHANGELOG.md` (todo lo que no es `## [Sin publicar]`). Se compara contra el
+  ancestro común con la base. El hook `pre-push` corre la misma regla contra
+  `origin/<base>`, pero la que frena a todos es la CI, porque un hook sólo
+  existe en los clones que corrieron `star init hooks`.
+
+### Corregido
+
+- `star init github` reconoce un workflow que revisa el título del PR llamando
+  a star por su ruta (`…/cli.ts lint title`), y ya no escribe un segundo
+  `pr-title.yml`.
+- En un repo vacío cuyo título del PR ya lo revisa un workflow propio,
+  `star init github` ya no falla al armar el commit inicial buscando el
+  `pr-title.yml` que no escribió.
+- `star init relay` dice qué agregar a `vite.config.ts` para que `vp test` y
+  `vp check` no revisen los tests del relay, que importan `bun:test` y hacían
+  fallar la puerta. Si ya copiaste el relay, las líneas están en la guía del
+  relay de reportes.
+
 ## [0.9.0] - 2026-12-03
 
 > La web de star se actualiza sola con cada versión

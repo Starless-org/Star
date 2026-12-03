@@ -17,6 +17,8 @@ order: 1
 
 ## Releases
 
+Las guías: [betas](betas.md), [app web](app-web.md) y [app de escritorio](app-de-escritorio.md).
+
 | Comando                         | Qué hace                                                                                                                |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `star release [nivel]`          | Prepara una versión desde `develop`: puerta, rama `release/<versión>`, bump, commit, push y PR.                         |
@@ -30,6 +32,8 @@ Con `"autoMerge": true`, `star release` espera el CI, mergea y pregunta antes de
 
 ## Preparar una app
 
+Las guías: [hooks y convenciones](hooks-y-convenciones.md), [arrancar un repo](arrancar-un-repo.md), [la llave del updater](app-de-escritorio.md#la-llave-del-updater) y [el relay](relay-de-reportes.md).
+
 | Comando               | Qué hace                                                                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `star init hooks`     | Instala `commit-msg` y `pre-push` en `.githooks` y apunta git ahí.                                                                                                                             |
@@ -40,6 +44,8 @@ Con `"autoMerge": true`, `star release` espera el CI, mergea y pregunta antes de
 
 ## Revisar
 
+Qué acepta cada `star lint`, en [hooks y convenciones](hooks-y-convenciones.md#en-la-ci).
+
 | Comando                     | Qué hace                                                                                                                                                     |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `star doctor`               | Qué falta o está mal en la app, y cómo arreglarlo.                                                                                                           |
@@ -47,6 +53,7 @@ Con `"autoMerge": true`, `star release` espera el CI, mergea y pregunta antes de
 | `star lint commits [rango]` | Revisa los mensajes de `base..head`, o de un commit.                                                                                                         |
 | `star lint branch <rama>`   | Revisa el nombre de una rama; con `--into <base>`, también hacia dónde va el PR.                                                                             |
 | `star lint title <título>`  | Revisa el título de un PR, que es el asunto del squash.                                                                                                      |
+| `star lint changes <rango>` | Revisa que sólo una rama `release/<versión>` cambie la versión, lo publicado del changelog y los archivos de `releaseOnly`.                                  |
 
 ## Opciones
 

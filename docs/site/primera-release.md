@@ -7,7 +7,7 @@ order: 3
 
 ## Antes de empezar
 
-Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el `vite.config.ts`. En los ejemplos, `star` es la forma corta de `bun node_modules/@baironvillar/star/src/cli.ts`.
+Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el `vite.config.ts`. En los ejemplos, `star` es la forma corta de `bun node_modules/@starless/star/src/cli.ts`.
 
 ## Los pasos
 
@@ -17,7 +17,7 @@ Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el 
 
 2. **Deja el repo listo**
 
-   `star init github` crea `main` y la base si faltan, escribe el workflow del título y la plantilla de PR, y deja el repo con sólo squash. Pregunta antes. Después, `star init hooks` instala `commit-msg` y `pre-push`: las mismas reglas que corre la CI con `star lint`.
+   [`star init github`](arrancar-un-repo.md) crea `main` y la base si faltan, escribe el workflow del título y la plantilla de PR, y deja el repo con sólo squash. Pregunta antes. Después, [`star init hooks`](hooks-y-convenciones.md) instala `commit-msg` y `pre-push`: las mismas reglas que corre la CI con `star lint`.
 
 3. **Escribe las notas**
 
@@ -33,7 +33,7 @@ Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el 
 
 6. **Deja que la CI publique**
 
-   El tag dispara el `release.yml` de la app, que llama a `verify.yml` y después a `web-release.yml` o `tauri-release.yml`. La release queda en borrador, se verifica y sale.
+   El tag dispara el `release.yml` de la app, que llama a `verify.yml` y después a `web-release.yml` ([app web](app-web.md)) o `tauri-release.yml` ([app de escritorio](app-de-escritorio.md)). La release nace en borrador, se verifica y, con `"autoMerge": true`, se publica sola.
 
 ## El resumen de la versión
 
@@ -53,7 +53,7 @@ star no la exige. Con `"changelogSummary": true` en la [configuración](instalac
 
 ## Probar antes con una beta
 
-`star release minor --beta` empieza la `0.1.0-beta.1`, que sale como prerelease: la app instalada no la ve. `star release beta` saca la siguiente, y `star release minor` la versión final.
+`star release minor --beta` empieza la `0.1.0-beta.1`, que sale como prerelease: la app instalada no la ve. `star release beta` saca la siguiente, y `star release minor` la versión final. El detalle está en [Betas](betas.md).
 
 ## Si algo falla
 

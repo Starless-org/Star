@@ -59,6 +59,8 @@ distribuciones de Linux existe un archivador de cintas con el mismo nombre; como
 el kit se instala como dependencia de desarrollo, dentro de `vp run` y `bunx`
 gana el binario local.
 
+El nombre del paquete cambió: ver la decisión 30.
+
 ## 10. Repo público
 
 Un workflow reutilizable en un repo público se llama desde cualquier repo sin
@@ -397,3 +399,40 @@ copias de estos documentos escritas a mano, y se quedaba atrás: mostraba la
   release no falla.
 - **Red de respaldo:** la web compara una vez al día la versión publicada con la
   última release, y sólo despliega si difieren.
+
+## 29. `star lint changes`: lo que sólo cambia una release
+
+En Star Music, los agentes de quienes contribuían editaron varias veces la
+entrada de la 0.7.0 ya publicada en el changelog de la app, y la CI pasó: star
+revisaba mensajes, ramas y títulos, nunca qué archivos cambiaba un PR.
+
+- **Sólo una rama `release/<versión>`** cambia la versión de un manifiesto, los
+  archivos de `"star": { "releaseOnly": [...] }` y lo publicado de
+  `CHANGELOG.md`. `hotfix/…` tampoco: la versión la sube `star release`.
+- **De un manifiesto cuenta sólo el número**, leído con el mismo adaptador que
+  `star version`; agregar una dependencia no es de una release.
+- **Del changelog se compara todo menos `## [Sin publicar]`** (encabezado
+  incluido, para que agregarlo donde faltaba no cuente). Así se atrapa editar,
+  borrar o agregar una sección publicada sin entender el diff línea a línea.
+- **Contra el ancestro común**, no contra la base: si la base sacó una versión
+  mientras tanto, ese cambio no es de la rama.
+- **La CI es la que frena.** El hook `pre-push` corre la misma regla contra
+  `origin/<base>`, pero sólo existe en los clones con `star init hooks`.
+
+## 30. El paquete es `@starless/star`
+
+star se va a publicar en npm para que cualquiera lo pueda instalar, y `star`
+ahí es de otra persona. Reemplaza el nombre de la decisión 9.
+
+- **Cambia el paquete, no el comando.** Instalado, se sigue escribiendo `star`.
+- **El scope es el de la organización** y no el personal. En npm se llama
+  `starless`; en GitHub sigue siendo `Starless-org`. Se cambia ahora, con
+  pocas apps usándolo: la ruta `node_modules/<paquete>/src/cli.ts` queda
+  escrita en los hooks, los scripts y los workflows de cada una (decisión 21).
+- **`bunx star` sigue prohibido.** Sin instalar, el nombre seguro es el
+  completo: `@starless/star`.
+- **Licencia MIT, a nombre de Bairon Villar.** Starless todavía no es una
+  entidad legal.
+- **Publicar en npm queda pendiente** (paso 12 del roadmap). Mientras, se
+  instala desde GitHub. Publicarlo no lo vuelve genérico: las convenciones
+  siguen siendo las de [`alcance.md`](alcance.md).

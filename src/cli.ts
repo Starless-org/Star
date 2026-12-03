@@ -23,6 +23,7 @@
  *   star lint branch <rama>         revisa el nombre de una rama (CI)
  *   star lint title <título>        revisa el título de un PR, el asunto del squash (CI);
  *                                   con --author <login>, a Dependabot no se le revisa el largo
+ *   star lint changes <rango>       lo que sólo cambia una rama release/<versión> (CI)
  *   star doctor                     qué falta o está mal en la app
  *   star verify <tag>               todo lo que se revisa antes de construir un tag (CI)
  *
@@ -41,6 +42,7 @@ import {
   checkPullRequest,
   checkPush,
   checkTitle,
+  pushedBranches,
   SUBJECT_HELP,
   subjectOf,
 } from "./conventions.ts";
@@ -58,10 +60,12 @@ import {
   uploadKey,
   writePubkey,
 } from "./updater-init.ts";
-import { appName, githubRepo, installRelay } from "./relay-init.ts";
+import { appName, githubRepo, installRelay, relayNextSteps } from "./relay-init.ts";
 import { verifyTag } from "./verify.ts";
 import { gitIn } from "./git.ts";
 import { HOOKS_DIR, inspectHooks, installHooks, lintCommits } from "./hooks.ts";
+import { type ChangesResult, changesHelp, lintChanges } from "./changes.ts";
+import { discoverManifests } from "./manifests/discover.ts";
 import { hasOwnVersion } from "./manifests/types.ts";
 import { confirm, ask, interactive } from "./prompt.ts";
 import { checkReady } from "./readiness.ts";
@@ -132,6 +136,12 @@ Uso:
                                Con --author <login>, el de quien lo abrió: al
                                de Dependabot no se le revisa el largo, que no
                                deja acortar
+  star lint changes <rango>    revisa los archivos de base..head: si la rama no
+                               es release/<versión>, no puede cambiar la versión
+                               de un manifiesto, los archivos de
+                               "star.releaseOnly" ni lo publicado de
+                               CHANGELOG.md. Con --branch <rama> (en un PR, la
+                               rama del PR); si no, la rama actual
   star doctor                  qué falta o está mal en la app, y cómo arreglarlo
   star verify <tag>            antes de construir un tag: el commit se llama
                                como la versión, el tag coincide, hay notas y
@@ -464,18 +474,7 @@ function initRelay(root: string, nameArg: string | undefined) {
     console.warn("! origin no es un repo de GitHub: completa REPO en relay/wrangler.toml.");
   const written = installRelay(root, { app, repo: repo ?? "dueño/repo" });
   for (const file of written) console.log(`  ${file}`);
-  console.log(
-    [
-      "",
-      `✓ El relay de ${app} quedó en relay/. Agrega a package.json:`,
-      "",
-      '  "relay:test": "bun test relay",',
-      '  "relay:deploy": "bunx wrangler deploy --config relay/wrangler.toml"',
-      "",
-      "y sigue relay/README.md para ponerlo en marcha: la cuenta de Cloudflare y",
-      "el token de GitHub los creas tú, y el token va directo a Cloudflare.",
-    ].join("\n"),
-  );
+  console.log(`\n${relayNextSteps(app)}`);
 }
 
 /**
@@ -551,8 +550,9 @@ async function hook(root: string, name: string | undefined, arg: string | undefi
     }
     case "pre-push": {
       const { base } = readConfig(root);
-      const failed = checkPush(await Bun.stdin.text(), base).filter((r) => !r.verdict.ok);
-      if (failed.length === 0) return;
+      const stdin = await Bun.stdin.text();
+      const failed = checkPush(stdin, base).filter((r) => !r.verdict.ok);
+      if (failed.length === 0) return prePushChanges(root, stdin, base);
       const lines = failed.map((r) => `  ${r.ref}: ${r.verdict.ok ? "" : r.verdict.reason}`);
       // A una rama protegida no le sirve la ayuda de cómo renombrar: le sirve
       // saber cómo sacar el cambio a su propia rama.
@@ -568,13 +568,45 @@ async function hook(root: string, name: string | undefined, arg: string | undefi
   }
 }
 
+/**
+ * El `pre-push` revisa también los archivos de cada rama que se empuja,
+ * contra la base remota: lo mismo que la CI con `star lint changes`, pero
+ * antes de que el PR exista. Si el clon no tiene la base, no hay contra qué
+ * comparar y la CI queda como la que frena.
+ */
+function prePushChanges(root: string, stdin: string, base: string) {
+  const git = gitIn(root);
+  const against = [`origin/${base}`, base].find((ref) => git.commitOf(ref) !== null);
+  if (!against) return;
+  const deps = changesDeps(root, git);
+  for (const { branch, sha } of pushedBranches(stdin)) {
+    failChanges(branch, base, lintChanges(deps, `${against}..${sha}`, branch));
+  }
+}
+
+function changesDeps(root: string, git = gitIn(root)) {
+  return {
+    git,
+    manifests: discoverManifests(root),
+    releaseOnly: readConfig(root).releaseOnly,
+  };
+}
+
+function failChanges(branch: string, base: string, result: ChangesResult) {
+  if (result.findings.length === 0) return;
+  const lines = result.findings.map((f) => `  ${f.path}: ${f.reason}`);
+  throw new StarError(
+    `La rama "${branch}" cambia lo que sólo cambia una release:\n\n${lines.join("\n")}\n\n${changesHelp(base)}`,
+  );
+}
+
 function lint(
   root: string,
   what: string | undefined,
   arg: string | undefined,
-  options: { into?: string; author?: string } = {},
+  options: { into?: string; author?: string; branch?: string } = {},
 ) {
-  const { into, author } = options;
+  const { into, author, branch: branchArg } = options;
   switch (what) {
     case "commits": {
       const { onlyTip, results } = lintCommits(gitIn(root), arg ?? "HEAD", readConfig(root).lint);
@@ -622,8 +654,29 @@ function lint(
       console.log(`✓ ${arg.trim()}`);
       return;
     }
+    case "changes": {
+      if (!arg) throw new StarError("falta el rango: `star lint changes <base>..<head>`.");
+      const git = gitIn(root);
+      // En la CI de un PR el checkout es un commit suelto: la rama llega con
+      // --branch (de `github.head_ref`). En local, es la actual.
+      const branch = branchArg ?? git.branch();
+      if (!branch) {
+        throw new StarError("no hay una rama: HEAD está suelto. Pásala con `--branch <rama>`.");
+      }
+      const result = lintChanges(changesDeps(root, git), arg, branch);
+      if (result.release) {
+        console.log(`✓ ${branch}: una rama de release puede cambiar la versión y lo publicado.`);
+        return;
+      }
+      if (result.onlyTip) {
+        console.warn("! La base del rango no está en este clon: se revisa sólo el último commit.");
+      }
+      failChanges(branch, readConfig(root).base, result);
+      console.log(`✓ ${branch}: ${result.files.length} archivo(s), nada que sea de una release.`);
+      return;
+    }
     default:
-      throw new StarError(`"lint ${what ?? ""}" no existe. Usa commits, branch o title.`);
+      throw new StarError(`"lint ${what ?? ""}" no existe. Usa commits, branch, title o changes.`);
   }
 }
 
@@ -690,6 +743,7 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
   const platforms = takeOption(args, "--platforms");
   const importFrom = takeOption(args, "--import");
   const name = takeOption(args, "--name");
+  const branchOption = takeOption(args, "--branch");
   const author = takeOption(args, "--author");
   const [command, sub, arg] = args;
 
@@ -740,7 +794,7 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
     case "hook":
       return hook(root, sub, arg);
     case "lint":
-      return lint(root, sub, arg, { into, author });
+      return lint(root, sub, arg, { into, author, branch: branchOption });
     case "doctor":
       return doctor(root);
     case "verify":

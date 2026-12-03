@@ -67,6 +67,40 @@ cuerpo termina con `docs-skip: version bump only, the release notes live in
 CHANGELOG.md`, para que el `docs-check` de la app no lo rechace (decisión 25
 de [`docs/decisiones.md`](docs/decisiones.md)).
 
+## Lo que sólo cambia una release
+
+`star lint commits`, `star lint branch` y `star lint title` revisan nombres y
+mensajes. `star lint changes` revisa los archivos: una rama que no es
+`release/<versión>` no puede
+
+- cambiar la versión de un manifiesto (`package.json`, `tauri.conf.json`,
+  `Cargo.toml`, `Cargo.lock`: los mismos que lee `star version`). El resto del
+  archivo sí;
+- tocar los archivos de `"star": { "releaseOnly": [...] }` en el
+  `package.json` de la app, como un changelog dentro de la app que se escribe
+  al publicar. Rutas desde la raíz, o carpetas con `/` al final; vacía por
+  defecto;
+- cambiar lo publicado de `CHANGELOG.md`: todo lo que no es `## [Sin publicar]`.
+
+Se compara contra el ancestro común con la base, así que lo que avanzó la base
+no cuenta. El hook `pre-push` corre la misma regla contra `origin/<base>`, pero
+un hook sólo existe en los clones que corrieron `star init hooks`: la que frena
+a todos es la CI.
+
+```yaml
+# en el job de un pull request
+- name: Only a release branch changes the version and published notes
+  if: github.event_name == 'pull_request'
+  run: bunx star lint changes "$BASE_SHA..$HEAD_SHA" --branch "$HEAD_REF"
+  env:
+    BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    HEAD_REF: ${{ github.head_ref }}
+```
+
+El checkout necesita la historia de los dos commits (`fetch-depth: 0`). Si la
+base no está en el clon, se revisa sólo el último commit, con un aviso.
+
 ## Plataformas
 
 - **Windows y Linux:** el objetivo de la primera versión.
@@ -87,10 +121,10 @@ no se construye.
 ## Cómo se usaría (previsto, no implementado)
 
 ```bash
-bun add -d github:Starless-org/Star#v0.8.4
-bun node_modules/@baironvillar/star/src/cli.ts init hooks    # commit-msg y pre-push
-bun node_modules/@baironvillar/star/src/cli.ts doctor         # qué falta o está mal
-bun node_modules/@baironvillar/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
+bun add -d github:Starless-org/Star#v0.9.0
+bun node_modules/@starless/star/src/cli.ts init hooks    # commit-msg y pre-push
+bun node_modules/@starless/star/src/cli.ts doctor         # qué falta o está mal
+bun node_modules/@starless/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
 ```
 
 ```ts
@@ -99,7 +133,7 @@ export default defineConfig({
   run: {
     tasks: {
       verify: ["vp check", "vp test run"],
-      release: { command: "bun node_modules/@baironvillar/star/src/cli.ts release", cache: false },
+      release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false },
     },
   },
 });
@@ -112,7 +146,7 @@ on:
     tags: ["v*"]
 jobs:
   verify:
-    uses: Starless-org/Star/.github/workflows/verify.yml@v0.8.4
+    uses: Starless-org/Star/.github/workflows/verify.yml@v0.9.0
   build:
     needs: verify
     # lo propio de la app: build, imagen Docker; sube sus archivos con
@@ -121,12 +155,16 @@ jobs:
     needs: [verify, build]
     permissions:
       contents: write
-    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.8.4
+    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.9.0
     with:
       version: ${{ needs.verify.outputs.version }}
       assets: web-bundle
     # una app de escritorio usará tauri-release.yml (fase 2)
 ```
+
+## Licencia
+
+[MIT](LICENSE).
 
 ## Documentos
 

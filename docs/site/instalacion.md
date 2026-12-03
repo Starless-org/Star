@@ -23,7 +23,7 @@ La versión va fija en el tag. Para cambiar de versión de star, cambias el tag 
 Los scripts y las tareas llaman a star por su ruta:
 
 ```bash
-bun node_modules/@baironvillar/star/src/cli.ts doctor
+bun node_modules/@starless/star/src/cli.ts doctor
 ```
 
 <div class="note m"><p><strong>No uses <code>bunx star</code> ni <code>star</code> a secas.</strong> Sin el paquete instalado, <code>bunx star</code> baja de npm otro paquete que también se llama <code>star</code>. Y en Windows, el atajo que crea Bun falla donde Bun se instaló con npm.</p></div>
@@ -36,7 +36,7 @@ export default defineConfig({
   run: {
     tasks: {
       verify: ["vp check", "vp test run"],
-      release: { command: "bun node_modules/@baironvillar/star/src/cli.ts release", cache: false },
+      release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false },
     },
   },
 });
@@ -64,5 +64,6 @@ Si hace falta, va en la clave `"star"` del `package.json` de la app, no en `vite
 | `autoMerge`        | `star release` espera el CI del PR y lo termina solo, en vez de dejarlo para `star release finish`.                                                                  |
 | `confirmRelease`   | Con `false` y `autoMerge`, no pregunta antes del merge a `main` y el tag.                                                                                            |
 | `ignoreChecks`     | Checks que no cuentan al esperar el CI, como un deploy externo que no bloquea.                                                                                       |
+| `releaseOnly`      | Archivos o carpetas (con `/` al final) que [sólo cambia una rama `release/<versión>`](hooks-y-convenciones.md#lo-que-sólo-cambia-una-release).                       |
 | `lint`             | La historia que `star lint commits` no revisa (`since`, `skip`).                                                                                                     |
 | `changelogSummary` | Con `true`, `star verify` y `star release` avisan si las notas de la versión no empiezan con su [resumen de una línea](primera-release.md#el-resumen-de-la-versión). |

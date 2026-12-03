@@ -152,7 +152,7 @@ que se commitea. Llama a star por su ruta y no con `bunx star` (decisión 21):
 
 ```sh
 #!/usr/bin/env sh
-cli=node_modules/@baironvillar/star/src/cli.ts
+cli=node_modules/@starless/star/src/cli.ts
 if [ ! -f "$cli" ]; then
   echo "star no está instalado en este clon: corre bun install." >&2
   exit 1
@@ -302,7 +302,7 @@ bun add -d github:Starless-org/Star#v0.8.4
 - **Bun ejecuta el TypeScript directo**, así que una dependencia git funciona sin
   paso de build. `vp pack` entra cuando se publique en npm y el CLI tenga que
   correr también con Node.
-- **Los scripts y las tareas llaman a `bun node_modules/@baironvillar/star/src/cli.ts`**, ni a
+- **Los scripts y las tareas llaman a `bun node_modules/@starless/star/src/cli.ts`**, ni a
   `star` ni a `bunx star`. En Windows, el shim que Bun crea para un bin con
   shebang `bun` busca `bun.exe` en el PATH, y falla donde Bun se instaló con
   npm (que deja un `bun.cmd`): pasó al adoptarlo en flotas. `bunx star`, sin el

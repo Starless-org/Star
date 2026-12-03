@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LINTS_TITLE } from "./command.ts";
 import { StarError } from "./errors.ts";
 import type { Gh } from "./gh.ts";
 import type { Git } from "./git.ts";
@@ -58,13 +59,13 @@ function titleLinted(root: string): boolean {
   if (!existsSync(dir)) return false;
   return readdirSync(dir)
     .filter((f) => /\.ya?ml$/.test(f))
-    .some((f) => /\bstar\s+lint\s+title\b/.test(readFileSync(join(dir, f), "utf8")));
+    .some((f) => LINTS_TITLE.test(readFileSync(join(dir, f), "utf8")));
 }
 
 /**
  * Los archivos que faltan. Uno que existe es de la app y no se toca, aunque su
  * contenido sea otro (decisión 14). El workflow del título tampoco se escribe
- * si otro workflow ya corre `star lint title`.
+ * si otro workflow ya revisa el título con star.
  */
 export function missingFiles(root: string): GithubFile[] {
   return GITHUB_FILES.filter(({ path }) => !existsSync(join(root, path)))
@@ -153,11 +154,14 @@ export async function applyGithub(
 
   if (bootstrap.kind === "empty") {
     // El commit inicial lleva los archivos de star tal como quedan en el disco,
-    // incluso si la app ya tenía alguno con otro contenido.
-    const files = GITHUB_FILES.map(({ path }) => ({
-      path,
-      content: readFileSync(join(root, path), "utf8"),
-    }));
+    // incluso si la app ya tenía alguno con otro contenido. El del título puede
+    // no estar: no se escribe si otro workflow ya lo revisa.
+    const files = GITHUB_FILES.filter(({ path }) => existsSync(join(root, path))).map(
+      ({ path }) => ({
+        path,
+        content: readFileSync(join(root, path), "utf8"),
+      }),
+    );
     const sha = git.commitFiles(files, INITIAL_COMMIT);
     git.setBranch(MAIN, sha);
     git.setBranch(base, sha);

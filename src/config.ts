@@ -25,6 +25,13 @@ export type Config = {
    */
   ignoreChecks: string[];
   /**
+   * Archivos que sólo cambia una rama `release/<versión>` (`star lint
+   * changes`): los que se escriben a mano al sacar una versión, como un
+   * changelog dentro de la app. Una ruta desde la raíz, o una carpeta con `/`
+   * al final.
+   */
+  releaseOnly: string[];
+  /**
    * Si `star verify` y `star release` avisan cuando las notas de una versión no
    * empiezan con su resumen de una línea. Sólo avisan: nunca frenan.
    */
@@ -39,6 +46,7 @@ type PackageJson = {
     autoMerge?: unknown;
     confirmRelease?: unknown;
     ignoreChecks?: unknown;
+    releaseOnly?: unknown;
     changelogSummary?: unknown;
   };
   dependencies?: Record<string, string>;
@@ -106,6 +114,13 @@ export function readConfig(root: string): Config {
     throw new StarError('"star.ignoreChecks" en package.json tiene que ser una lista de nombres.');
   }
 
+  if (
+    star.releaseOnly !== undefined &&
+    !(Array.isArray(star.releaseOnly) && star.releaseOnly.every((p) => typeof p === "string"))
+  ) {
+    throw new StarError('"star.releaseOnly" en package.json tiene que ser una lista de rutas.');
+  }
+
   if (star.changelogSummary !== undefined && typeof star.changelogSummary !== "boolean") {
     throw new StarError('"star.changelogSummary" en package.json tiene que ser true o false.');
   }
@@ -117,6 +132,7 @@ export function readConfig(root: string): Config {
     autoMerge: star.autoMerge ?? false,
     confirmRelease: star.confirmRelease ?? true,
     ignoreChecks: (star.ignoreChecks as string[] | undefined) ?? [],
+    releaseOnly: (star.releaseOnly as string[] | undefined) ?? [],
     changelogSummary: star.changelogSummary ?? false,
   };
 }
