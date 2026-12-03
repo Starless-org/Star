@@ -250,7 +250,7 @@ describe("scripts", () => {
       (f) => f.area === "scripts",
     );
     expect(found.map((f) => `${f.level} ${f.message} → ${f.fix}`)).toEqual([
-      "warn hooks:install no llama a star por su ruta: con `bunx star`, sin bun install corre otro paquete de npm → usa `bun node_modules/@starless/star/src/cli.ts …`",
+      "warn hooks:install no llama a star por su ruta: sin bun install, `bunx star` baja otro paquete de npm y `star` a secas corre el que haya en el PATH → usa `bun node_modules/@starless/star/src/cli.ts …`",
     ]);
   });
 });

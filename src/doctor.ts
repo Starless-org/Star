@@ -159,7 +159,7 @@ function hooks(root: string, git: Git): Finding[] {
 export function releaseTask(viteConfig: string): Finding {
   const match = /\brelease\s*:\s*(\{[^{}]*\}|"[^"]*"|'[^']*'|`[^`]*`)/.exec(viteConfig);
   if (!match) {
-    return ok("vite+", `no hay tarea release: se corre \`${STAR} release\` directo`);
+    return ok("vite+", "no hay tarea release, ni hace falta: se usa `bun star release`");
   }
   const value = match[1] ?? "";
   // Una tarea con caché corre sin TTY, y entonces release no tiene a quién
@@ -174,8 +174,8 @@ export function releaseTask(viteConfig: string): Finding {
   if (!value.includes(`${STAR} release`)) {
     return warn(
       "vite+",
-      "la tarea release no llama a star por su ruta: con `bunx star`, sin bun install corre otro paquete de npm",
-      `release: { command: "${STAR} release", cache: false }`,
+      "la tarea release no llama a star por su ruta",
+      `bórrala y usa \`bun star release\`, o release: { command: "${STAR} release", cache: false }`,
     );
   }
   return ok("vite+", "la tarea release corre sin caché");
@@ -189,10 +189,10 @@ function vitePlus(root: string): Finding[] {
 }
 
 /**
- * Un script que llama a star sin su ruta (decisión 21). `star` a secas no se
- * encuentra en Windows: el shim de Bun para un bin con shebang `bun` busca
- * `bun.exe`, y no está donde Bun se instaló con npm. `bunx star`, sin el paquete
- * instalado, baja de npm otro paquete que se llama `star` y lo ejecuta.
+ * Un script que llama a star sin su ruta (decisión 21). Sin el paquete
+ * instalado, `star` a secas corre el que haya en el PATH, y `bunx star` baja de
+ * npm otro paquete que se llama `star` y lo ejecuta. `bun star` es la forma de
+ * usarlo a mano (decisión 31) y no se marca.
  */
 function scripts(root: string): Finding[] {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8").replace(/^﻿/, "")) as {
@@ -205,7 +205,7 @@ function scripts(root: string): Finding[] {
     ? [
         warn(
           "scripts",
-          `${bare.join(", ")} no llama a star por su ruta: con \`bunx star\`, sin bun install corre otro paquete de npm`,
+          `${bare.join(", ")} no llama a star por su ruta: sin bun install, \`bunx star\` baja otro paquete de npm y \`star\` a secas corre el que haya en el PATH`,
           `usa \`${STAR} …\``,
         ),
       ]
