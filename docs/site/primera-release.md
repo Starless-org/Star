@@ -7,7 +7,7 @@ order: 3
 
 ## Antes de empezar
 
-Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el `vite.config.ts`. En los ejemplos, `star` es la forma corta de `bun node_modules/@starless-org/star/src/cli.ts`.
+Necesitas star [instalado en la app](instalacion.md) y la tarea `release` en el `vite.config.ts`. En los ejemplos, `star` es la forma corta de `bun node_modules/@starless/star/src/cli.ts`.
 
 ## Los pasos
 

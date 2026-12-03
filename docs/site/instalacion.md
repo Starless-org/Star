@@ -23,7 +23,7 @@ La versión va fija en el tag. Para cambiar de versión de star, cambias el tag 
 Los scripts y las tareas llaman a star por su ruta:
 
 ```bash
-bun node_modules/@starless-org/star/src/cli.ts doctor
+bun node_modules/@starless/star/src/cli.ts doctor
 ```
 
 <div class="note m"><p><strong>No uses <code>bunx star</code> ni <code>star</code> a secas.</strong> Sin el paquete instalado, <code>bunx star</code> baja de npm otro paquete que también se llama <code>star</code>. Y en Windows, el atajo que crea Bun falla donde Bun se instaló con npm.</p></div>
@@ -36,7 +36,7 @@ export default defineConfig({
   run: {
     tasks: {
       verify: ["vp check", "vp test run"],
-      release: { command: "bun node_modules/@starless-org/star/src/cli.ts release", cache: false },
+      release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false },
     },
   },
 });
