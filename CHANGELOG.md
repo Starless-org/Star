@@ -23,6 +23,7 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ### Agregado
 
+- star tiene licencia MIT.
 - `star lint changes <base>..<head> --branch <rama>`: una rama que no es
   `release/<versión>` no puede cambiar la versión de un manifiesto, los
   archivos de `"star": { "releaseOnly": [...] }` ni lo publicado de

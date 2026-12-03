@@ -162,6 +162,10 @@ jobs:
     # una app de escritorio usará tauri-release.yml (fase 2)
 ```
 
+## Licencia
+
+[MIT](LICENSE).
+
 ## Documentos
 
 - [`docs/alcance.md`](docs/alcance.md): qué entra, qué no, y las preguntas

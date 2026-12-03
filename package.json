@@ -1,8 +1,9 @@
 {
   "name": "@starless-org/star",
   "version": "0.9.0",
-  "private": true,
   "description": "Kit de releases para apps con Vite: SaaS web y escritorio con Tauri 2",
+  "license": "MIT",
+  "author": "Bairon Villar",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Starless-org/Star.git"
