@@ -6,7 +6,9 @@ import {
   checkPush,
   checkSubject,
   checkTitle,
+  isReleaseBranch,
   MAX_SUBJECT,
+  pushedBranches,
   subjectOf,
 } from "./conventions.ts";
 
@@ -156,6 +158,25 @@ describe("checkPush", () => {
 
   it("protege la base que diga la configuración", () => {
     expect(checkPush(line("refs/heads/trunk"), "trunk")[0]?.verdict.ok).toBe(false);
+  });
+
+  it("pushedBranches da cada rama empujada con su commit, sin tags ni borrados", () => {
+    const stdin = [
+      `refs/tags/v0.2.0 ${sha} refs/tags/v0.2.0 ${zero}`,
+      line("refs/heads/feat/old", zero),
+      line("refs/heads/feat/new"),
+    ].join("\n");
+    expect(pushedBranches(stdin)).toEqual([{ branch: "feat/new", sha }]);
+  });
+});
+
+describe("isReleaseBranch", () => {
+  it("sólo release/<versión>, betas incluidas", () => {
+    expect(isReleaseBranch("release/0.8.0")).toBe(true);
+    expect(isReleaseBranch("release/0.8.0-beta.1")).toBe(true);
+    expect(isReleaseBranch("release/next")).toBe(false);
+    expect(isReleaseBranch("hotfix/crash")).toBe(false);
+    expect(isReleaseBranch("feat/release/0.8.0")).toBe(false);
   });
 });
 

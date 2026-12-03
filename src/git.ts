@@ -39,6 +39,16 @@ export type Git = {
    * Con `exclude`, sin ese commit ni sus ancestros.
    */
   commitsBetween(base: string, head: string, exclude?: string): string[];
+  /** El ancestro común más nuevo de dos commits, o `null` si no hay o alguno no está. */
+  mergeBase(a: string, b: string): string | null;
+  /**
+   * Las rutas que cambian de `from` a `to`, relativas a la raíz del repo. Un
+   * archivo movido aparece con las dos rutas: sacar un archivo de su lugar
+   * también es tocarlo.
+   */
+  changedFiles(from: string, to: string): string[];
+  /** El contenido de un archivo en un commit, o `null` si ahí no existe. */
+  fileAt(rev: string, path: string): string | null;
   /** El valor de una clave de `git config`, o `null` si no está. */
   getConfig(key: string): string | null;
   setConfig(key: string, value: string): void;
@@ -146,6 +156,22 @@ export function gitIn(cwd: string): Git {
       ]);
       if (r.status !== 0) throw new StarError(`git no pudo listar ${base}..${head}:\n${r.err}`);
       return r.out ? r.out.split(/\r?\n/) : [];
+    },
+    mergeBase(a, b) {
+      const r = run(["merge-base", a, b]);
+      return r.status === 0 && r.out ? r.out : null;
+    },
+    changedFiles(from, to) {
+      const r = run(["diff", "--name-only", "--no-renames", from, to, "--"]);
+      if (r.status !== 0) throw new StarError(`git no pudo comparar ${from} con ${to}:\n${r.err}`);
+      return r.out ? r.out.split(/\r?\n/) : [];
+    },
+    fileAt(rev, path) {
+      const spec = `${rev}:${path}`;
+      if (run(["cat-file", "-e", spec]).status !== 0) return null;
+      // Sin recortar: el texto se compara entero con el de otro commit.
+      const r = spawnSync("git", ["show", spec], { cwd, encoding: "utf8" });
+      return r.status === 0 ? r.stdout : null;
     },
     getConfig(key) {
       const r = run(["config", "--get", key]);

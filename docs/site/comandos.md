@@ -47,6 +47,7 @@ Con `"autoMerge": true`, `star release` espera el CI, mergea y pregunta antes de
 | `star lint commits [rango]` | Revisa los mensajes de `base..head`, o de un commit.                                                                                                         |
 | `star lint branch <rama>`   | Revisa el nombre de una rama; con `--into <base>`, también hacia dónde va el PR.                                                                             |
 | `star lint title <título>`  | Revisa el título de un PR, que es el asunto del squash.                                                                                                      |
+| `star lint changes <rango>` | Revisa que sólo una rama `release/<versión>` cambie la versión, lo publicado del changelog y los archivos de `releaseOnly`.                                  |
 
 ## Opciones
 

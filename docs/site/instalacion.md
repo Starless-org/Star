@@ -64,5 +64,6 @@ Si hace falta, va en la clave `"star"` del `package.json` de la app, no en `vite
 | `autoMerge`        | `star release` espera el CI del PR y lo termina solo, en vez de dejarlo para `star release finish`.                                                                  |
 | `confirmRelease`   | Con `false` y `autoMerge`, no pregunta antes del merge a `main` y el tag.                                                                                            |
 | `ignoreChecks`     | Checks que no cuentan al esperar el CI, como un deploy externo que no bloquea.                                                                                       |
+| `releaseOnly`      | Archivos o carpetas (con `/` al final) que sólo cambia una rama `release/<versión>`.                                                                                 |
 | `lint`             | La historia que `star lint commits` no revisa (`since`, `skip`).                                                                                                     |
 | `changelogSummary` | Con `true`, `star verify` y `star release` avisan si las notas de la versión no empiezan con su [resumen de una línea](primera-release.md#el-resumen-de-la-versión). |
