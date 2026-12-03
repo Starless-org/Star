@@ -9,7 +9,7 @@ import { HOOK_NAMES, HOOKS_DIR, inspectHooks } from "./hooks.ts";
 import { STAR } from "./command.ts";
 import { mergeChanges } from "./merge-settings.ts";
 import { MAIN } from "./release.ts";
-import { declaredInputs, starWorkflowUses } from "./workflow-inputs.ts";
+import { declaredInputs, STAR_USES, starWorkflowUses } from "./workflow-inputs.ts";
 import { inspectUpdater, planUpdater, PRIVATE_SECRET } from "./updater-init.ts";
 import { currentVersion, disagreements, inspect } from "./version.ts";
 
@@ -270,10 +270,8 @@ function ci(root: string, gh: Gh): Finding[] {
 /** Las versiones de los workflows de star que usa la app: `…/verify.yml@v0.3.0` → `0.3.0`. */
 export function starWorkflowRefs(text: string): string[] {
   // Sólo las líneas `uses:`: un comentario con el ejemplo no es un uso.
-  const refs = text.matchAll(
-    /^\s*uses:\s*baironvillar\/star\/\.github\/workflows\/[\w.-]+@v(\S+)/gm,
-  );
-  return [...new Set([...refs].map((m) => m[1] ?? ""))];
+  const refs = text.split(/\r?\n/).flatMap((line) => STAR_USES.exec(line)?.[3] ?? []);
+  return [...new Set(refs)];
 }
 
 /**
