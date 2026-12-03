@@ -9,12 +9,12 @@ order: 1
 
 Es una versión con sufijo, como `0.7.0-beta.1`. El canal lo dice el número y no la rama ([decisión 16](../decisiones.md)): su release sale marcada como prerelease en GitHub, que no la devuelve en `releases/latest`. Ahí lee el updater, así que la app instalada no la ve y quien quiera probarla la descarga a mano.
 
-El resumen está en [Tu primera release](primera-release.md#probar-antes-con-una-beta). Acá va el detalle. En el texto, `star` es la forma corta de `bun node_modules/@starless/star/src/cli.ts`.
+El resumen está en [Tu primera release](primera-release.md#probar-antes-con-una-beta). Acá va el detalle. En el texto, `star` es la forma corta de [`bun star`](instalacion.md#cómo-se-llama).
 
 ## Sacar la primera
 
 ```bash
-bun node_modules/@starless/star/src/cli.ts release minor --beta
+bun star release minor --beta
 ```
 
 El nivel (`patch`, `minor` o `major`) dice a qué versión apunta la beta. El resto es igual que en cualquier release: los chequeos, la puerta, la rama (`release/0.7.0-beta.1`), el commit, el push y el PR.
@@ -48,7 +48,7 @@ Con `autoMerge` se pregunta antes de empujar el tag, salvo con `"confirmRelease"
 ## Pasar a estable
 
 ```bash
-bun node_modules/@starless/star/src/cli.ts release minor
+bun star release minor
 ```
 
 Usa el mismo nivel con que empezaste: desde la `0.7.0-beta.2` sale la `0.7.0`. `star release patch` también cierra cualquier beta en la versión a la que apunta.

@@ -1,8 +1,9 @@
 name: release
 
 # star se publica con sus propios workflows: verify.yml y web-release.yml se
-# prueban de verdad en cada versión del kit. Publicar es `vp run release` (o
-# `bun run star -- release`) y `release finish`, que empuja el tag.
+# prueban de verdad en cada versión del kit. Publicar es
+# `bun star release` (el script "star" de package.json) y `bun star release
+# finish`, que empuja el tag.
 
 on:
   push:

@@ -255,6 +255,8 @@ protege: una vez bajado, el paquete queda en la caché global de bunx.
 - La ruta sale del `name` del `package.json` de star (`src/command.ts`): si se
   publica con otro nombre, cambia en un solo lugar.
 
+Sobre `star` a secas y la forma de llamarlo a mano, ver la decisión 31.
+
 ## 22. `autoMerge`: la release se termina sola, en la terminal
 
 Con `"star": { "autoMerge": true }`, `star release` no se detiene en el PR:
@@ -439,3 +441,28 @@ ahí es de otra persona. Reemplaza el nombre de la decisión 9.
   automatizarlo pediría guardar un token de npm. Instalar desde GitHub sigue
   sirviendo. Publicarlo no lo vuelve genérico: las convenciones siguen siendo
   las de [`alcance.md`](alcance.md).
+
+## 31. A mano, `bun star`; lo automático, por la ruta
+
+Con star en npm, la tarea `release` de `vite.config.ts` dejó de hacer falta como
+atajo. En una app que lo tiene instalado, a mano se usa `bun star <comando>`.
+Probado con Bun 1.4.5 en Windows, con `bun.exe` en el PATH y simulando la
+instalación por npm (sólo `bun.cmd`); en Linux no se ha probado:
+
+- Corre el bin local, en los dos casos, con los argumentos y la terminal.
+- Sin instalar, falla con `Script not found "star"`: no baja nada ni busca en el
+  PATH.
+- Un script `"star"` del `package.json`, o un archivo o carpeta `star`, le ganan
+  al bin. En el repo de star ese script es el CLI desde el código.
+- `bun run star` **no** es lo mismo: sin el bin local corre el `star` que haya
+  en el PATH. No se documenta.
+
+La decisión 21 sigue en pie para lo que corre solo (hooks, scripts, tareas y
+CI): la ruta no depende de que el nombre esté libre. Lo que cambia respecto de
+ella es el motivo de no escribir `star` a secas: con Bun 1.4.5, un script
+corrido con `bun run` ya encuentra el bin también sin `bun.exe`, pero el atajo
+llamado desde la terminal sigue fallando ahí, y sin instalar un script correría
+el `star` que haya en el PATH.
+
+No se quita el chequeo de `doctor` sobre la tarea `release`: una app que la
+mantenga con caché se queda sin terminal.

@@ -13,7 +13,7 @@ Tauri 2 y SaaS web. La idea es que en cualquiera de ellas publicar una versión
 sea un solo comando:
 
 ```bash
-vp run release minor
+bun star release minor
 ```
 
 y que ese comando no deje salir nada que no esté en orden: la versión igual en
@@ -119,26 +119,18 @@ no se construye.
 | [flotas](https://github.com/baironvillar/flotas)        | SaaS web (Vite+)     | núcleo + target `web`   | primero |
 | [Star Music](https://github.com/Starless-org/StarMusic) | Escritorio (Tauri 2) | núcleo + target `tauri` | después |
 
-## Cómo se usaría (previsto, no implementado)
+## Cómo se usa
 
 ```bash
 bun add -d -E @starless/star@0.10.0
-bun node_modules/@starless/star/src/cli.ts init hooks    # commit-msg y pre-push
-bun node_modules/@starless/star/src/cli.ts doctor         # qué falta o está mal
-bun node_modules/@starless/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
+bun star init hooks    # commit-msg y pre-push
+bun star doctor        # qué falta o está mal
+bun star init github   # el repo en GitHub, listo para el primer PR
 ```
 
-```ts
-// vite.config.ts de la app
-export default defineConfig({
-  run: {
-    tasks: {
-      verify: ["vp check", "vp test run"],
-      release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false },
-    },
-  },
-});
-```
+`bun star` es la forma de usarlo a mano. Los hooks, los scripts y la CI de la
+app lo llaman por su ruta (`bun node_modules/@starless/star/src/cli.ts`). El
+porqué está en [la instalación](docs/site/instalacion.md#cómo-se-llama).
 
 ```yaml
 # .github/workflows/release.yml de la app

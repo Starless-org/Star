@@ -22,7 +22,7 @@ bien pero sólo para Starless.
 
 ## Objetivo
 
-Que en cualquiera de mis apps con Vite publicar sea `vp run release <nivel>`, y
+Que en cualquiera de mis apps con Vite publicar sea `bun star release <nivel>`, y
 que el kit cobre todos esos chequeos sin que cada app los copie.
 
 ## Qué entra
