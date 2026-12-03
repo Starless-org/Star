@@ -430,7 +430,9 @@ ahí es de otra persona. Reemplaza el nombre de la decisión 9.
   escrita en los hooks, los scripts y los workflows de cada una (decisión 21).
 - **`bunx star` sigue prohibido.** Sin instalar, el nombre seguro es el
   completo: `@starless-org/star`.
-- **Publicar en npm queda pendiente** (paso 12 del roadmap): falta la licencia
-  y crear la organización. Mientras, se instala desde GitHub. Publicarlo no
+- **Licencia MIT, a nombre de Bairon Villar.** Starless todavía no es una
+  entidad legal.
+- **Publicar en npm queda pendiente** (paso 12 del roadmap): falta crear la
+  organización y publicar. Mientras, se instala desde GitHub. Publicarlo no
   lo vuelve genérico: las convenciones siguen siendo las de
   [`alcance.md`](alcance.md).
