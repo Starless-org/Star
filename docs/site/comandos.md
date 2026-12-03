@@ -17,6 +17,8 @@ order: 1
 
 ## Releases
 
+Las guías: [betas](betas.md), [app web](app-web.md) y [app de escritorio](app-de-escritorio.md).
+
 | Comando                         | Qué hace                                                                                                                |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `star release [nivel]`          | Prepara una versión desde `develop`: puerta, rama `release/<versión>`, bump, commit, push y PR.                         |
@@ -30,6 +32,8 @@ Con `"autoMerge": true`, `star release` espera el CI, mergea y pregunta antes de
 
 ## Preparar una app
 
+Las guías: [hooks y convenciones](hooks-y-convenciones.md), [arrancar un repo](arrancar-un-repo.md), [la llave del updater](app-de-escritorio.md#la-llave-del-updater) y [el relay](relay-de-reportes.md).
+
 | Comando               | Qué hace                                                                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `star init hooks`     | Instala `commit-msg` y `pre-push` en `.githooks` y apunta git ahí.                                                                                                                             |
@@ -39,6 +43,8 @@ Con `"autoMerge": true`, `star release` espera el CI, mergea y pregunta antes de
 | `star init relay`     | Copia a `relay/` el Worker que convierte reportes en issues. Con `--name <nombre>` le pone nombre.                                                                                             |
 
 ## Revisar
+
+Qué acepta cada `star lint`, en [hooks y convenciones](hooks-y-convenciones.md#en-la-ci).
 
 | Comando                     | Qué hace                                                                                                                                                     |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
