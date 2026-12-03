@@ -6,6 +6,8 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-03
+
 > La web de star se actualiza sola con cada versión
 
 ### Agregado
