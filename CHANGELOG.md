@@ -8,6 +8,19 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 > star revisa que sólo una release cambie la versión
 
+### Cambiado
+
+- El paquete ahora se llama `@starless-org/star` (antes
+  `@baironvillar/star`); el comando sigue siendo `star`. Al subir a esta
+  versión, en la app:
+  1. `bun remove @baironvillar/star` y
+     `bun add -d github:Starless-org/Star#v<versión>`.
+  2. Cambia `node_modules/@baironvillar/star/` por
+     `node_modules/@starless-org/star/` en los scripts, las tareas de
+     `vite.config.ts` y los workflows.
+  3. `bun node_modules/@starless-org/star/src/cli.ts init hooks`, que
+     reemplaza los hooks (pregunta antes), y sube el `@v` de los workflows.
+
 ### Agregado
 
 - `star lint changes <base>..<head> --branch <rama>`: una rama que no es

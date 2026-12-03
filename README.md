@@ -122,9 +122,9 @@ no se construye.
 
 ```bash
 bun add -d github:Starless-org/Star#v0.9.0
-bun node_modules/@baironvillar/star/src/cli.ts init hooks    # commit-msg y pre-push
-bun node_modules/@baironvillar/star/src/cli.ts doctor         # qué falta o está mal
-bun node_modules/@baironvillar/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
+bun node_modules/@starless-org/star/src/cli.ts init hooks    # commit-msg y pre-push
+bun node_modules/@starless-org/star/src/cli.ts doctor         # qué falta o está mal
+bun node_modules/@starless-org/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
 ```
 
 ```ts
@@ -133,7 +133,7 @@ export default defineConfig({
   run: {
     tasks: {
       verify: ["vp check", "vp test run"],
-      release: { command: "bun node_modules/@baironvillar/star/src/cli.ts release", cache: false },
+      release: { command: "bun node_modules/@starless-org/star/src/cli.ts release", cache: false },
     },
   },
 });

@@ -1,8 +1,12 @@
 {
-  "name": "@baironvillar/star",
+  "name": "@starless-org/star",
   "version": "0.9.0",
   "private": true,
   "description": "Kit de releases para apps con Vite: SaaS web y escritorio con Tauri 2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Starless-org/Star.git"
+  },
   "bin": {
     "star": "./src/cli.ts"
   },
@@ -12,6 +16,9 @@
     "!src/**/*.test.ts"
   ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "check": "vp check",
     "fix": "vp check --fix",

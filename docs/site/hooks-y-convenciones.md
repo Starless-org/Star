@@ -8,7 +8,7 @@ order: 4
 ## Instalar los hooks
 
 ```bash
-bun node_modules/@baironvillar/star/src/cli.ts init hooks
+bun node_modules/@starless-org/star/src/cli.ts init hooks
 ```
 
 Escribe `commit-msg` y `pre-push` en `.githooks`, los deja en el stage como ejecutables y apunta git ahí (`core.hooksPath`). En Windows, si hace falta, apaga `core.filemode`. Si ya hay un hook con ese nombre y otro contenido, pregunta antes de reemplazarlo.
@@ -17,7 +17,7 @@ Commitea `.githooks`. Como `core.hooksPath` es configuración de cada clon, **ca
 
 Cada hook son unas líneas que llaman a star por su ruta: la regla vive en el paquete, y una corrección llega al subir la versión de star. Sin star instalado, el hook falla y pide `bun install`.
 
-En el texto, `star` es la forma corta de `bun node_modules/@baironvillar/star/src/cli.ts`.
+En el texto, `star` es la forma corta de `bun node_modules/@starless-org/star/src/cli.ts`.
 
 | Hook         | Qué frena                                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,12 +81,12 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - name: Commit messages
-        run: bun node_modules/@baironvillar/star/src/cli.ts lint commits "$BASE_SHA..$HEAD_SHA"
+        run: bun node_modules/@starless-org/star/src/cli.ts lint commits "$BASE_SHA..$HEAD_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       - name: Branch name
-        run: bun node_modules/@baironvillar/star/src/cli.ts lint branch "$HEAD_REF" --into "$BASE_REF"
+        run: bun node_modules/@starless-org/star/src/cli.ts lint branch "$HEAD_REF" --into "$BASE_REF"
         env:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
@@ -141,7 +141,7 @@ Se compara contra el ancestro común con la base, así que lo que haya avanzado 
 
 ```yaml
 - name: Release-only changes
-  run: bun node_modules/@baironvillar/star/src/cli.ts lint changes "$BASE_SHA..$HEAD_SHA" --branch "$HEAD_REF"
+  run: bun node_modules/@starless-org/star/src/cli.ts lint changes "$BASE_SHA..$HEAD_SHA" --branch "$HEAD_REF"
   env:
     BASE_SHA: ${{ github.event.pull_request.base.sha }}
     HEAD_SHA: ${{ github.event.pull_request.head.sha }}
