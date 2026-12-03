@@ -4,7 +4,7 @@
 > y `star notes`, paso 1 del [roadmap](ROADMAP.md)). El resto sigue en diseño.
 
 star es la librería: el CLI, los workflows reutilizables, los hooks y las
-plantillas. [liftoff](https://github.com/baironvillar/liftoff) va a ser una
+plantillas. liftoff va a ser una
 extensión con interfaz gráfica construida encima de star, y se desarrolla
 aparte.
 
@@ -27,7 +27,7 @@ después de usarlo en dos o tres apps queda pulido, se publica.
 
 ## Por qué existe
 
-[Starless](https://github.com/Starless-org/StarMusic) ya resolvió el flujo de
+[Star Music](https://github.com/Starless-org/StarMusic) ya resolvió el flujo de
 releases, pero pegado a esa app: unas 3.000 líneas de scripts y workflows con
 el nombre de la app escrito adentro, sólo para Windows y en PowerShell. Cada app
 nueva tendría que copiarlas y adaptarlas, y cada arreglo habría que hacerlo en
@@ -79,10 +79,10 @@ de [`docs/decisiones.md`](docs/decisiones.md)).
 Cada pieza del kit tiene que servirle a una app real. Si no le sirve a ninguna,
 no se construye.
 
-| App                                                   | Tipo                 | Qué usa                 | Cuándo  |
-| ----------------------------------------------------- | -------------------- | ----------------------- | ------- |
-| [flotas](https://github.com/baironvillar/flotas)      | SaaS web (Vite+)     | núcleo + target `web`   | primero |
-| [Starless](https://github.com/Starless-org/StarMusic) | Escritorio (Tauri 2) | núcleo + target `tauri` | después |
+| App                                                     | Tipo                 | Qué usa                 | Cuándo  |
+| ------------------------------------------------------- | -------------------- | ----------------------- | ------- |
+| [flotas](https://github.com/baironvillar/flotas)        | SaaS web (Vite+)     | núcleo + target `web`   | primero |
+| [Star Music](https://github.com/Starless-org/StarMusic) | Escritorio (Tauri 2) | núcleo + target `tauri` | después |
 
 ## Cómo se usaría (previsto, no implementado)
 
@@ -136,7 +136,7 @@ jobs:
   cómo las instala una app.
 - [`docs/decisiones.md`](docs/decisiones.md): las decisiones tomadas y por qué.
 - [`docs/diagnostico-starless.md`](docs/diagnostico-starless.md): qué se lleva
-  de Starless y qué se mejora.
+  de Star Music y qué se mejora.
 - [`ROADMAP.md`](ROADMAP.md): el plan por pasos.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): ramas, commits y cómo proponer cambios.
 

@@ -69,7 +69,7 @@ hecho para mis apps.
 ## 11. star es la librería; liftoff es la interfaz gráfica
 
 La librería (CLI, workflows, hooks, plantillas) se desarrolla acá.
-[liftoff](https://github.com/baironvillar/liftoff) va a ser una extensión con
+liftoff va a ser una extensión con
 interfaz gráfica construida encima de star, en su propio repo. Separarlas obliga
 a que todo lo que haga la interfaz se pueda hacer desde la terminal.
 
