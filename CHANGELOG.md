@@ -6,6 +6,8 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.8.4] - 2026-12-03
+
 ### Corregido
 
 - El repo de star ahora es `Starless-org/Star`. `star doctor` reconoce los
