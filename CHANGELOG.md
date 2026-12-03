@@ -6,6 +6,8 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.10.0] - 2026-12-03
+
 > star revisa que sólo una release cambie la versión
 
 ### Cambiado
