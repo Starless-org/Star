@@ -87,7 +87,7 @@ no se construye.
 ## Cómo se usaría (previsto, no implementado)
 
 ```bash
-bun add -d github:Starless-org/Star#v0.8.3
+bun add -d github:Starless-org/Star#v0.8.4
 bun node_modules/@baironvillar/star/src/cli.ts init hooks    # commit-msg y pre-push
 bun node_modules/@baironvillar/star/src/cli.ts doctor         # qué falta o está mal
 bun node_modules/@baironvillar/star/src/cli.ts init github    # el repo en GitHub, listo para el primer PR
@@ -112,7 +112,7 @@ on:
     tags: ["v*"]
 jobs:
   verify:
-    uses: Starless-org/Star/.github/workflows/verify.yml@v0.8.3
+    uses: Starless-org/Star/.github/workflows/verify.yml@v0.8.4
   build:
     needs: verify
     # lo propio de la app: build, imagen Docker; sube sus archivos con
@@ -121,7 +121,7 @@ jobs:
     needs: [verify, build]
     permissions:
       contents: write
-    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.8.3
+    uses: Starless-org/Star/.github/workflows/web-release.yml@v0.8.4
     with:
       version: ${{ needs.verify.outputs.version }}
       assets: web-bundle
