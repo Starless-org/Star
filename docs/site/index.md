@@ -18,7 +18,7 @@ Publicar una versión tiene una lista de cosas que tienen que ser verdad al mism
 star cobra todos esos chequeos en un solo comando, sin que cada app los copie:
 
 ```bash
-vp run release minor
+bun star release minor
 ```
 
 ## Qué hace y qué no

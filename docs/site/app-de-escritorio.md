@@ -7,7 +7,7 @@ order: 2
 
 ## Antes de empezar
 
-Parte con star [instalado](instalacion.md) y el [repo listo](arrancar-un-repo.md). El flujo de versiones es el de [Tu primera release](primera-release.md); acá va lo propio del escritorio. En el texto, `star` es la forma corta de `bun node_modules/@starless/star/src/cli.ts`.
+Parte con star [instalado](instalacion.md) y el [repo listo](arrancar-un-repo.md). El flujo de versiones es el de [Tu primera release](primera-release.md); acá va lo propio del escritorio. En el texto, `star` es la forma corta de [`bun star`](instalacion.md#cómo-se-llama).
 
 La app necesita:
 
@@ -34,7 +34,7 @@ La app necesita:
 ## La llave del updater
 
 ```bash
-bun node_modules/@starless/star/src/cli.ts init updater
+bun star init updater
 ```
 
 Con la `pubkey` vacía, star muestra lo que va a hacer, pregunta y:
@@ -63,7 +63,7 @@ Nunca se genera una llave nueva para una app que ya tiene la pública. Según lo
 ### Traer una llave que ya existía
 
 ```bash
-bun node_modules/@starless/star/src/cli.ts init updater --import <ruta-de-la-llave>
+bun star init updater --import <ruta-de-la-llave>
 ```
 
 Al lado de la llave tiene que estar su pública (`<ruta-de-la-llave>.pub`), y ser la misma de `tauri.conf.json`. star copia las dos al respaldo y sigue como en la tabla.
@@ -159,7 +159,7 @@ Una [beta](betas.md) sigue el mismo camino y sale como prerelease.
 Es el último job del workflow, y lo puedes correr a mano con `gh` con sesión, desde un clon cuyo `CHANGELOG.md` tenga las notas de esa versión:
 
 ```bash
-bun node_modules/@starless/star/src/cli.ts release check v0.1.0 --platforms windows,linux
+bun star release check v0.1.0 --platforms windows,linux
 ```
 
 Sin `--platforms`, revisa las dos. Falla si:

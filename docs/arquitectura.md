@@ -62,12 +62,13 @@ cualquier cambio, y se mergea con squash: el commit que llega a `develop` no es
 el de la rama, y el tag tiene que ir sobre el que llegó.
 
 ```bash
-vp run release minor     # desde develop
-vp run release finish    # cuando el CI del PR pasa
+bun star release minor     # desde develop
+bun star release finish    # cuando el CI del PR pasa
 ```
 
-Para una beta, `vp run release minor --beta` (`0.7.0-beta.1`) y después
-`vp run release beta` (`0.7.0-beta.2`). `vp run release minor` saca la `0.7.0`.
+Para una beta, `bun star release minor --beta` (`0.7.0-beta.1`) y después
+`bun star release beta` (`0.7.0-beta.2`). `bun star release minor` saca la
+`0.7.0`.
 Ver la decisión 16.
 
 **`star release <nivel>`**, desde `develop`:
@@ -127,19 +128,15 @@ lo cuentan (decisión 26).
 **La puerta** sale de `"star": { "gate": ... }` en el `package.json` de la app.
 Sin configurar, si la app usa Vite+ es `vp check` y `vp test run`. En una app
 con Vite+ conviene apuntarla a una tarea cacheada (`"gate": "vp run verify"`):
-probado con Vite+ 1.5.0, un `vp run` anidado dentro de la tarea `release`
-funciona, y si nada cambió desde el último check sale de la caché. La tarea
-`release` no necesita `dependsOn`: star corre la puerta él mismo, así que
-tampoco se la salta quien llame `star release` directo.
+si nada cambió desde el último check, sale de la caché. star corre la puerta él
+mismo, así que no se la salta nadie que llame `star release`.
 
-**La tarea `release` tiene que ser `cache: false`.** Probado con Vite+ 1.5.0 en
-Windows: una tarea cacheada corre sin TTY (`stdin.isTTY` y `stdout.isTTY` son
-`false`) y `prompt()` devuelve `null` al instante, así que la pregunta del paso
-3 se leería como "no hay nadie para contestar". Con `cache: false` la tarea
-recibe la terminal real, aunque dependa de una tarea cacheada: `verify` se
-reproduce desde la caché ("cache hit, replaying") y `release` igual puede
-preguntar. Los argumentos que siguen al nombre (`minor`) llegan al comando.
-`doctor` revisa que la tarea `release` de la app no tenga caché.
+**No hace falta una tarea `release`** en `vite.config.ts`: se llama con
+`bun star release` (decisión 31). Si una app la mantiene, tiene que ser
+`cache: false`. Probado con Vite+ 1.5.0 en Windows: una tarea cacheada corre sin
+TTY (`stdin.isTTY` y `stdout.isTTY` son `false`) y `prompt()` devuelve `null` al
+instante, así que la pregunta del paso 4 se leería como "no hay nadie para
+contestar". `doctor` lo revisa.
 
 ### Hooks de git
 
@@ -293,19 +290,21 @@ token de GitHub vive como secreto del Worker, nunca en la app ni en un archivo.
 ## Instalación en una app
 
 ```bash
-bun add -d github:Starless-org/Star#v0.8.4
+bun add -d -E @starless/star@0.10.0
 ```
 
 - **El CLI vive en la raíz del repo** porque Bun no instala un subdirectorio de
   un repo git. Las demás piezas (plugin, plantillas) van como carpetas o
   workspaces.
-- **Bun ejecuta el TypeScript directo**, así que una dependencia git funciona sin
-  paso de build. `vp pack` entra cuando se publique en npm y el CLI tenga que
-  correr también con Node.
-- **Los scripts y las tareas llaman a `bun node_modules/@starless/star/src/cli.ts`**, ni a
-  `star` ni a `bunx star`. En Windows, el shim que Bun crea para un bin con
-  shebang `bun` busca `bun.exe` en el PATH, y falla donde Bun se instaló con
-  npm (que deja un `bun.cmd`): pasó al adoptarlo en flotas. `bunx star`, sin el
-  paquete instalado, baja de npm otro paquete que se llama `star` (decisión 21).
+- **Bun ejecuta el TypeScript directo**, así que el paquete de npm (y una
+  dependencia git) funciona sin paso de build. `vp pack` entra cuando el CLI
+  tenga que correr también con Node.
+- **A mano, `bun star <comando>`** (decisión 31). **Los hooks, los scripts, las
+  tareas y la CI llaman a `bun node_modules/@starless/star/src/cli.ts`**, ni a `star`
+  ni a `bunx star`. En Windows, el shim que Bun crea para un bin con shebang
+  `bun` busca `bun.exe` en el PATH, y llamado desde la terminal falla donde Bun
+  se instaló con npm (que deja un `bun.cmd`): pasó al adoptarlo en flotas.
+  `bunx star`, sin el paquete instalado, baja de npm otro paquete que se llama
+  `star` (decisión 21).
 - La configuración, si hace falta, va en la clave `"star"` del `package.json`
   de la app. No en `vite.config.ts`: Vite+ valida sus propias claves.

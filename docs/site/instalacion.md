@@ -1,6 +1,6 @@
 ---
 title: Instalación
-lead: star se instala desde npm como dependencia de desarrollo, con la versión fija, y se llama por su ruta.
+lead: star se instala desde npm como dependencia de desarrollo, con la versión fija, y se usa con `bun star`.
 section: empezar
 order: 2
 ---
@@ -26,13 +26,27 @@ bun add -d github:Starless-org/Star#v{{version}}
 
 ## Cómo se llama
 
-Los scripts y las tareas llaman a star por su ruta:
+A mano, desde la raíz de la app:
+
+```bash
+bun star doctor
+```
+
+`bun star` corre el star instalado en la app, en la versión que ella fija. Probado con Bun 1.4.5 en Windows, también con sólo el `bun.cmd` que deja npm: los argumentos llegan a star y la terminal también, así que puede preguntarte antes de escribir.
+
+- **Antes, `bun install`.** Sin el paquete instalado falla con `Script not found "star"` y no baja nada.
+- **El nombre `star` tiene que estar libre.** Un script `"star"` en el `package.json`, o un archivo o carpeta `star` donde lo corres, le ganan al paquete.
+- **Sin `run`.** `bun run star`, sin el paquete instalado, corre cualquier otro `star` que haya en el `PATH`.
+
+Lo que corre solo (hooks, scripts del `package.json`, tareas y CI) llama a star por su ruta, que no depende de nada de eso:
 
 ```bash
 bun node_modules/@starless/star/src/cli.ts doctor
 ```
 
-<div class="note m"><p><strong>No uses <code>bunx star</code> ni <code>star</code> a secas.</strong> Sin el paquete instalado, <code>bunx star</code> baja de npm otro paquete que también se llama <code>star</code>. Y en Windows, el atajo que crea Bun falla donde Bun se instaló con npm.</p></div>
+Los workflows reutilizables de star traen su propia forma de llamarlo, después de instalar: no hay que cambiarla.
+
+<div class="note m"><p><strong>No uses <code>bunx star</code> ni <code>star</code> a secas.</strong> Sin el paquete instalado, <code>bunx star</code> baja de npm otro paquete que también se llama <code>star</code>. Y en Windows, el atajo <code>star</code> que crea Bun falla en la terminal donde Bun se instaló con npm.</p></div>
 
 ### Escribir `star` en tu terminal
 
@@ -42,23 +56,7 @@ Con una instalación global, el comando queda en tu máquina:
 bun add -g @starless/star
 ```
 
-Bun avisa si su carpeta global no está en el `PATH`. Es una comodidad para ti: los scripts, los hooks y la CI siguen llamando a la ruta, que usa la versión fijada en la app. La global puede ser otra. En Windows, el atajo falla donde Bun se instaló con npm.
-
-Lo cómodo en la app es dejarlo como tareas en el `vite.config.ts` de la app:
-
-```ts
-// vite.config.ts
-export default defineConfig({
-  run: {
-    tasks: {
-      verify: ["vp check", "vp test run"],
-      release: { command: "bun node_modules/@starless/star/src/cli.ts release", cache: false },
-    },
-  },
-});
-```
-
-`cache: false` importa: así `vp run release` le entrega la terminal a star y puede preguntarte antes de escribir.
+Bun avisa si su carpeta global no está en el `PATH`. Es una comodidad para ti, fuera de las apps: dentro de una, usa `bun star`, porque la global puede ser otra versión. En Windows, el atajo falla donde Bun se instaló con npm.
 
 ## Configuración
 
