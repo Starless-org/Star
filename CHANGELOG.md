@@ -6,6 +6,10 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-12-11
+
+> star ahora versiona apps de Rust sin Tauri
+
 ### Agregado
 
 - star ve las apps de Rust sin Tauri: la versión de `[workspace.package]` (o la
