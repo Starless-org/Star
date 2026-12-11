@@ -6,6 +6,11 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `star pr merge` y `star release` ya no fallan al ponerte al día cuando la rama
+  local no tiene upstream: le ponen el de `origin`.
+
 ## [0.10.1] - 2026-12-03
 
 > A mano, star ahora se usa con bun star
