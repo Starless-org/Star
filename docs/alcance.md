@@ -31,7 +31,8 @@ que el kit cobre todos esos chequeos sin que cada app los copie.
 
 - **Versión única.** Leer, validar y escribir la versión en todos los
   manifiestos de la app: `package.json` raíz y workspaces, `tauri.conf.json`,
-  `Cargo.toml` y `Cargo.lock`. Editando sólo el número, sin reformatear nada.
+  `Cargo.toml` (también el de un workspace de Rust sin Tauri) y `Cargo.lock`.
+  Editando sólo el número, sin reformatear nada.
 - **Changelog.** Extraer la sección `## [x.y.z]` de `CHANGELOG.md`. Es el cuerpo
   de la release y, en escritorio, las notas que ve el usuario.
 - **`release`.** Puerta (`vp check` + `vp test` por defecto, configurable),
@@ -84,7 +85,8 @@ que el kit cobre todos esos chequeos sin que cada app los copie.
 ## Reglas
 
 - Ningún secreto se imprime, se commitea ni queda dentro de una app.
-- Cada pieza la consume una app real (flotas o Starless). Si no, no se hace.
+- Cada pieza la consume una app real (flotas, Starless o una app nativa en Rust).
+  Si no, no se hace.
 - No se reinventa lo que ya hace `tauri-action` ni el updater oficial.
 - Windows y Linux primero, bien hechos.
 
