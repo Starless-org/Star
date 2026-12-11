@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { StarError } from "./errors.ts";
 import type { Gh } from "./gh.ts";
 import { findStringAt, replaceSpan } from "./json-text.ts";
@@ -29,6 +29,10 @@ export function keysDir(identifier: string, home = process.env.STAR_HOME): strin
 }
 
 export type UpdaterState = {
+  /** Dónde vive la llave pública: `tauri.conf.json` o, en el target `windows`, su propio archivo. */
+  target: "tauri" | "windows";
+  /** Cómo se llama ese lugar en los mensajes. */
+  where: string;
   confPath: string;
   conf: string;
   identifier: string;
@@ -57,11 +61,47 @@ export function inspectUpdater(root: string, gh: Pick<Gh, "secretNames">): Updat
   const pub = join(dir, "updater.key.pub");
   const names = gh.secretNames();
   return {
+    target: "tauri",
+    where: "tauri.conf.json",
     confPath,
     conf,
     identifier: parsed.identifier,
     pubkey: findStringAt(conf, PUBKEY_PATH)?.value ?? null,
     createsArtifacts: parsed.bundle?.createUpdaterArtifacts === true,
+    secret: names === null ? null : names.includes(PRIVATE_SECRET),
+    backup: {
+      dir,
+      key,
+      pub,
+      hasKey: existsSync(key),
+      pubText: existsSync(pub) ? readFileSync(pub, "utf8").trim() : null,
+    },
+  };
+}
+
+/**
+ * El estado del updater de una app nativa con el target `windows` (decisión 33). Las llaves y
+ * los secretos son los mismos que los de una app Tauri; la pública vive en el archivo que la app
+ * indica en `star.windows.pubkey`, y sin él es como un `tauri.conf.json` con la pública vacía.
+ */
+export function inspectWindowsUpdater(
+  root: string,
+  windows: { identifier: string; pubkey: string },
+  gh: Pick<Gh, "secretNames">,
+): UpdaterState {
+  const confPath = join(root, windows.pubkey);
+  const dir = keysDir(windows.identifier);
+  const key = join(dir, "updater.key");
+  const pub = join(dir, "updater.key.pub");
+  const names = gh.secretNames();
+  return {
+    target: "windows",
+    where: windows.pubkey,
+    confPath,
+    conf: "",
+    identifier: windows.identifier,
+    pubkey: existsSync(confPath) ? readFileSync(confPath, "utf8").trim() : "",
+    createsArtifacts: true,
     secret: names === null ? null : names.includes(PRIVATE_SECRET),
     backup: {
       dir,
@@ -100,7 +140,7 @@ export function planUpdater(state: UpdaterState): UpdaterPlan {
     if (backup.hasKey) {
       return {
         action: "blocked",
-        reason: `ya hay una llave en ${backup.dir}, pero tauri.conf.json no tiene la pública. ¿Es de otra copia de esta app? Revísalo a mano antes de generar otra.`,
+        reason: `ya hay una llave en ${backup.dir}, pero ${state.where} no tiene la pública. ¿Es de otra copia de esta app? Revísalo a mano antes de generar otra.`,
       };
     }
     return { action: "generate" };
@@ -108,7 +148,7 @@ export function planUpdater(state: UpdaterState): UpdaterPlan {
   if (backup.pubText !== null && backup.pubText !== pubkey.trim()) {
     return {
       action: "blocked",
-      reason: `la llave de ${backup.dir} no es la de tauri.conf.json. No se toca nada: con la llave equivocada, las apps instaladas rechazan cada actualización.`,
+      reason: `la llave de ${backup.dir} no es la de ${state.where}. No se toca nada: con la llave equivocada, las apps instaladas rechazan cada actualización.`,
     };
   }
   if (secret === false) {
@@ -128,8 +168,16 @@ export function planUpdater(state: UpdaterState): UpdaterPlan {
   return { action: "ready", warnings };
 }
 
-/** Escribe la llave pública en `tauri.conf.json`, cambiando sólo esos caracteres. */
+/**
+ * Escribe la llave pública. En `tauri.conf.json`, cambiando sólo esos caracteres; en el target
+ * `windows`, en su archivo.
+ */
 export function writePubkey(state: UpdaterState, pubkey: string): void {
+  if (state.target === "windows") {
+    mkdirSync(dirname(state.confPath), { recursive: true });
+    writeFileSync(state.confPath, `${pubkey.trim()}\n`);
+    return;
+  }
   const span = findStringAt(state.conf, PUBKEY_PATH);
   if (!span) throw new StarError('tauri.conf.json no tiene "plugins.updater.pubkey".');
   writeFileSync(state.confPath, replaceSpan(state.conf, span, pubkey));
@@ -186,7 +234,7 @@ export function importKey(state: UpdaterState, source: string): void {
   const pub = readFileSync(pubSource, "utf8").trim();
   if (!state.pubkey || pub !== state.pubkey.trim()) {
     throw new StarError(
-      `la pública de ${pubSource} no es la de tauri.conf.json: esa llave no es la de esta app.`,
+      `la pública de ${pubSource} no es la de ${state.where}: esa llave no es la de esta app.`,
     );
   }
   mkdirSync(state.backup.dir, { recursive: true });

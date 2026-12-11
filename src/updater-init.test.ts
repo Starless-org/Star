@@ -6,6 +6,7 @@ import { findStringAt } from "./json-text.ts";
 import {
   importKey,
   inspectUpdater,
+  inspectWindowsUpdater,
   keysDir,
   planUpdater,
   PRIVATE_SECRET,
@@ -162,5 +163,62 @@ describe("init updater", () => {
     const remote = gh();
     uploadKey(after, remote);
     expect(remote.set).toEqual({ [PRIVATE_SECRET]: "llave-de-antes" });
+  });
+});
+
+describe("init updater --target windows", () => {
+  let home: string;
+  let root: string;
+  const saved = process.env.STAR_HOME;
+  const windows = { identifier: "app-nativa", pubkey: "crates/app/updater.pub" };
+  const gh = (names: string[] | null = []) => ({ secretNames: () => names });
+
+  beforeEach(() => {
+    home = mkdtempSync(join(tmpdir(), "star-home-"));
+    root = mkdtempSync(join(tmpdir(), "star-native-"));
+    process.env.STAR_HOME = home;
+  });
+  afterEach(() => {
+    if (saved === undefined) delete process.env.STAR_HOME;
+    else process.env.STAR_HOME = saved;
+    rmSync(home, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("sin archivo de pública y sin respaldo, genera", () => {
+    const state = inspectWindowsUpdater(root, windows, gh());
+    expect(state.target).toBe("windows");
+    expect(state.pubkey).toBe("");
+    expect(planUpdater(state)).toEqual({ action: "generate" });
+  });
+
+  it("escribe la pública en su archivo, creando la carpeta, y no toca nada más", () => {
+    const state = inspectWindowsUpdater(root, windows, gh());
+    writePubkey(state, "PUBLICA");
+    expect(readFileSync(join(root, "crates", "app", "updater.pub"), "utf8")).toBe("PUBLICA\n");
+    expect(inspectWindowsUpdater(root, windows, gh()).pubkey).toBe("PUBLICA");
+  });
+
+  it("los mensajes nombran el archivo, no tauri.conf.json", () => {
+    const dir = keysDir("app-nativa");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "updater.key"), "privada");
+    writeFileSync(join(dir, "updater.key.pub"), "OTRA\n");
+    const state = inspectWindowsUpdater(root, windows, gh());
+    const plan = planUpdater(state);
+    expect(plan.action === "blocked" && plan.reason).toContain("crates/app/updater.pub");
+    expect(plan.action === "blocked" && plan.reason).not.toContain("tauri.conf.json");
+  });
+
+  it("con pública, respaldo y secreto está lista", () => {
+    const dir = keysDir("app-nativa");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "updater.key"), "privada");
+    writeFileSync(join(dir, "updater.key.pub"), "PUB\n");
+    writePubkey(inspectWindowsUpdater(root, windows, gh()), "PUB");
+    expect(planUpdater(inspectWindowsUpdater(root, windows, gh([PRIVATE_SECRET])))).toEqual({
+      action: "ready",
+      warnings: [],
+    });
   });
 });
