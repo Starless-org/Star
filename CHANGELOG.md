@@ -6,6 +6,23 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-12-11
+
+> star ahora versiona apps de Rust sin Tauri
+
+### Agregado
+
+- star ve las apps de Rust sin Tauri: la versión de `[workspace.package]` (o la
+  de `[package]`) en el `Cargo.toml` raíz, y en `Cargo.lock` la de cada crate
+  que la hereda. `src-tauri` también puede usar `version.workspace = true`.
+- Si tu app ya tenía un `Cargo.toml` en la raíz, ahora su versión tiene que
+  coincidir con la de `package.json`.
+
+### Corregido
+
+- `star pr merge` y `star release` ya no fallan al ponerte al día cuando la rama
+  local no tiene upstream: le ponen el de `origin`.
+
 ## [0.10.1] - 2026-12-03
 
 > A mano, star ahora se usa con bun star

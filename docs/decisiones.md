@@ -466,3 +466,21 @@ el `star` que haya en el PATH.
 
 No se quita el chequeo de `doctor` sobre la tarea `release`: una app que la
 mantenga con caché se queda sin terminal.
+
+## 32. Rust sin Tauri: la versión sale del workspace de Cargo
+
+Apareció una app nativa en Rust, sin Tauri, y star sólo veía su `package.json`:
+`Cargo.toml` y `Cargo.lock` quedaban con otra versión sin que nadie avisara.
+Entra la versión de los manifiestos; **no** entra todavía un target que construya
+o publique esa app.
+
+- **La versión compartida es la de `[workspace.package]`.** Los crates con
+  `version.workspace = true` no tienen número que escribir; los que tienen
+  versión propia son independientes y no se tocan.
+- **Un solo manifiesto por `Cargo.lock`,** con las entradas de todos los crates
+  que heredan: dos manifiestos sobre el mismo archivo se pisarían al escribir.
+- **Un workspace sin versión es un error** en una app sin Tauri: callar dejaría
+  justo el desacuerdo que star existe para evitar.
+- **Los miembros se leen como los workspaces de `package.json`:** rutas literales
+  o `carpeta/*`. Un crate que entra al workspace sólo por ser dependencia con
+  `path`, sin estar en `members`, no se ve.
