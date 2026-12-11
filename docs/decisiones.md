@@ -484,3 +484,36 @@ o publique esa app.
 - **Los miembros se leen como los workspaces de `package.json`:** rutas literales
   o `carpeta/*`. Un crate que entra al workspace sólo por ser dependencia con
   `path`, sin estar en `members`, no se ve.
+
+## 33. Un target `windows` y `star-client` para apps nativas en Rust
+
+Star Wind (dock y shell nativos en Rust, sin Tauri) necesita actualizarse, recibir
+feedback y apagarse a distancia como una app Tauri, y `tauri-action` no compila
+lo suyo. Es la app real que pide la regla 3.
+
+- **El formato de `latest.json` no cambia.** Una entrada por plataforma
+  (`windows-x86_64`), con `url`, `signature` y `notes`. Así `star release check`
+  sirve igual, y una app Tauri y una nativa se revisan con la misma regla.
+- **La firma es la de Tauri:** minisign, con `tauri signer sign` y la llave de
+  `star init updater`. No se reimplementa minisign en TypeScript: una diferencia
+  mínima con el formato de la llave dejaría a las apps sin poder actualizarse.
+  La CLI de firma no necesita un proyecto Tauri.
+- **`star-client` es un crate de este repo,** con workspace de Cargo en la raíz y
+  la versión de star (la sincroniza `star version`, decisión 32). La app lo toma
+  por git, en el tag de star. Sin Tauri, sin interfaz y con la red, el reloj y
+  el disco como dependencias: la lógica (elegir versión, canal, verificar,
+  decidir qué apagar) se prueba con dobles.
+- **Canales.** Estable es `releases/latest`. Beta es la release más nueva de
+  todas, prerelease incluida; quien la elige sigue recibiendo las estables
+  cuando son más nuevas.
+- **Control remoto sólo hacia lo seguro.** `control.json` puede desactivar un
+  componente (por versión), subir la versión mínima y mostrar avisos. Nunca
+  activa nada ni cambia el sistema. Va firmado con la misma llave; sin firma
+  válida, o con un formato que el cliente no entiende, se ignora.
+- **El instalador es de la app.** El workflow pide qué archivo firmar; si es un
+  MSI, un NSIS o el propio ejecutable de la app, no le importa.
+- **Sin telemetría escondida.** El cliente sólo hace GET a la release. Feedback
+  y crashes se arman como un texto que la app le muestra a la persona antes de
+  mandarlo: `star-client` no los envía solo.
+- **Sin relé propio:** el relay es la plantilla de siempre; para el cliente, un
+  POST de JSON a una URL.
