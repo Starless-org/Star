@@ -34,13 +34,15 @@ Con `"autoMerge": true`, `star release` espera el CI, mergea y pregunta antes de
 
 Las guías: [hooks y convenciones](hooks-y-convenciones.md), [arrancar un repo](arrancar-un-repo.md), [la llave del updater](app-de-escritorio.md#la-llave-del-updater) y [el relay](relay-de-reportes.md).
 
-| Comando               | Qué hace                                                                                                                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `star init hooks`     | Instala `commit-msg` y `pre-push` en `.githooks` y apunta git ahí.                                                                                                                             |
-| `star init changelog` | Crea un `CHANGELOG.md` con `## [Sin publicar]`.                                                                                                                                                |
-| `star init github`    | Deja el repo en GitHub listo para el primer PR: ramas, workflow del título, plantilla de PR y sólo squash. Pregunta antes.                                                                     |
-| `star init updater`   | App de escritorio: genera la llave del updater (o revisa la que hay), la respalda en `~/.star/keys`, la sube como secreto y escribe la pública. Con `--import <ruta>` trae una que ya existía. |
-| `star init relay`     | Copia a `relay/` el Worker que convierte reportes en issues. Con `--name <nombre>` le pone nombre.                                                                                             |
+| Comando                                           | Qué hace                                                                                                                                                                                       |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `star init hooks`                                 | Instala `commit-msg` y `pre-push` en `.githooks` y apunta git ahí.                                                                                                                             |
+| `star init changelog`                             | Crea un `CHANGELOG.md` con `## [Sin publicar]`.                                                                                                                                                |
+| `star init github`                                | Deja el repo en GitHub listo para el primer PR: ramas, workflow del título, plantilla de PR y sólo squash. Pregunta antes.                                                                     |
+| `star init updater`                               | App de escritorio: genera la llave del updater (o revisa la que hay), la respalda en `~/.star/keys`, la sube como secreto y escribe la pública. Con `--import <ruta>` trae una que ya existía. |
+| `star init updater --target windows`              | App nativa en Rust: lo mismo, con la pública en el archivo de `star.windows.pubkey` (guía de [app nativa en Rust](app-nativa-en-rust.md)).                                                     |
+| `star windows sign`, `manifest`, `installer-name` | Lo que hace `windows-release.yml` con el instalador: firmar, escribir `latest.json` y nombrarlo.                                                                                               |
+| `star init relay`                                 | Copia a `relay/` el Worker que convierte reportes en issues. Con `--name <nombre>` le pone nombre.                                                                                             |
 
 ## Revisar
 

@@ -51,10 +51,12 @@ import { StarError } from "./errors.ts";
 import { ghIn } from "./gh.ts";
 import { diagnose } from "./doctor.ts";
 import { checkPublishedFiles, parsePlatforms } from "./updater.ts";
+import { installerName, readSignature, signFiles, windowsManifest } from "./windows-release.ts";
 import {
   generateKeyWithTauri,
   importKey,
   inspectUpdater,
+  inspectWindowsUpdater,
   planUpdater,
   PRIVATE_SECRET,
   uploadKey,
@@ -120,7 +122,13 @@ Uso:
   star init updater            app de escritorio: genera la llave del updater (o
                                revisa la que hay), la respalda en ~/.star/keys,
                                la sube como secreto y escribe la pública. Con
-                               --import <ruta> trae una llave que ya existía
+                               --import <ruta> trae una llave que ya existía.
+                               Con --target windows (app nativa en Rust) la
+                               pública va al archivo de "star.windows.pubkey"
+  star windows sign <archivos> firma cada archivo (minisign, con la llave de
+                               TAURI_SIGNING_PRIVATE_KEY) y deja su .sig
+  star windows manifest        escribe latest.json de una app nativa: el tag, el
+                               instalador (--installer) y sus notas
   star init relay              copia a relay/ el Worker que convierte reportes
                                en issues. Con --name <nombre> para el nombre
   star init github             deja el repo en GitHub listo para el primer PR:
@@ -399,15 +407,40 @@ async function initHooks(root: string, yes: boolean) {
   console.log("  Los hooks quedaron en el stage, como ejecutables: si cambiaron, commitéalos.");
 }
 
-async function initUpdater(root: string, yes: boolean, importFrom: string | undefined) {
+async function initUpdater(
+  root: string,
+  yes: boolean,
+  importFrom: string | undefined,
+  target: string | undefined,
+) {
   const gh = ghIn(root);
-  let state = inspectUpdater(root, gh);
-  if (!state) throw new StarError("no hay src-tauri/tauri.conf.json: esta no es una app de Tauri.");
+  if (target !== undefined && target !== "tauri" && target !== "windows") {
+    throw new StarError(`"--target ${target}" no existe. Usa tauri o windows.`);
+  }
+  const inspect = () => {
+    if (target === "windows") {
+      const { windows } = readConfig(root);
+      if (!windows) {
+        throw new StarError(
+          'falta "star.windows" en package.json: `{ "pubkey": "ruta/de/la/llave.pub" }` dice dónde va la llave pública.',
+        );
+      }
+      return inspectWindowsUpdater(root, windows, gh);
+    }
+    const found = inspectUpdater(root, gh);
+    if (!found) {
+      throw new StarError(
+        "no hay src-tauri/tauri.conf.json: esta no es una app de Tauri. Para una app nativa, `--target windows`.",
+      );
+    }
+    return found;
+  };
+  let state = inspect();
 
   if (importFrom) {
     importKey(state, importFrom);
     console.log(`✓ Llave importada a ${state.backup.dir}.`);
-    state = inspectUpdater(root, gh) ?? state;
+    state = inspect();
   }
 
   if (!state.createsArtifacts) {
@@ -423,7 +456,7 @@ async function initUpdater(root: string, yes: boolean, importFrom: string | unde
     case "ready":
       for (const warning of plan.warnings) console.warn(`! ${warning}`);
       console.log(
-        `✓ El updater tiene llave: la pública en tauri.conf.json, ${PRIVATE_SECRET} en GitHub${state.backup.hasKey ? ` y el respaldo en ${state.backup.dir}` : ""}.`,
+        `✓ El updater tiene llave: la pública en ${state.where}, ${PRIVATE_SECRET} en GitHub${state.backup.hasKey ? ` y el respaldo en ${state.backup.dir}` : ""}.`,
       );
       return;
     case "upload":
@@ -440,7 +473,9 @@ async function initUpdater(root: string, yes: boolean, importFrom: string | unde
           "",
           `  respaldo   ${state.backup.dir}  (fuera del repo)`,
           `  secreto    ${PRIVATE_SECRET} en GitHub`,
-          "  pública    plugins.updater.pubkey en tauri.conf.json",
+          state.target === "windows"
+            ? `  pública    ${state.where}`
+            : "  pública    plugins.updater.pubkey en tauri.conf.json",
           "",
           "La llave no se muestra en ningún momento. Sin contraseña: la protege dónde vive.",
           "",
@@ -448,7 +483,7 @@ async function initUpdater(root: string, yes: boolean, importFrom: string | unde
       );
       if (!(await goAhead("¿Generarla?", yes))) return;
       generateKeyWithTauri(root, state.backup.dir);
-      const generated = inspectUpdater(root, gh) ?? state;
+      const generated = inspect();
       const pub = generated.backup.pubText;
       if (!pub) throw new StarError(`tauri no dejó la pública en ${state.backup.dir}.`);
       writePubkey(generated, pub);
@@ -457,13 +492,61 @@ async function initUpdater(root: string, yes: boolean, importFrom: string | unde
         [
           `✓ Llave generada.`,
           `  ${PRIVATE_SECRET} guardado en GitHub.`,
-          "  La pública quedó en tauri.conf.json: commitéala.",
+          `  La pública quedó en ${state.where}: commitéala.`,
           `  El respaldo está en ${state.backup.dir}. Pásalo a tu gestor de contraseñas:`,
           "  si se pierde, las apps instaladas no se pueden volver a actualizar.",
         ].join("\n"),
       );
       return;
     }
+  }
+}
+
+/** `star windows sign` y `star windows manifest`: lo que hace `windows-release.yml` con el instalador. */
+function windowsCommand(
+  root: string,
+  sub: string | undefined,
+  files: string[],
+  options: { installer?: string; tag?: string; repo?: string; notesFile?: string; out?: string },
+) {
+  switch (sub) {
+    case "sign": {
+      if (files.length === 0)
+        throw new StarError("falta qué firmar: `star windows sign <archivo>`.");
+      signFiles(root, files);
+      for (const file of files) console.log(`✓ ${file}.sig`);
+      return;
+    }
+    case "manifest": {
+      const { installer, tag, repo, notesFile } = options;
+      if (!installer || !tag || !repo || !notesFile) {
+        throw new StarError(
+          "faltan datos: `star windows manifest --tag v0.2.0 --repo dueño/repo --installer <archivo> --notes-file <notas.md>`.",
+        );
+      }
+      const name = installer.replace(/^.*[\\/]/, "");
+      const json = windowsManifest({
+        tag,
+        repo,
+        notes: readFileSync(notesFile, "utf8"),
+        installer: name,
+        signature: readSignature(installer),
+        pubDate: new Date().toISOString(),
+      });
+      writeFileSync(options.out ?? "latest.json", json);
+      console.log(`✓ ${options.out ?? "latest.json"}: ${tag}, ${name}`);
+      return;
+    }
+    case "installer-name": {
+      const [pattern, version] = files;
+      if (!pattern || !version) {
+        throw new StarError("uso: `star windows installer-name <patrón> <versión>`.");
+      }
+      console.log(installerName(pattern, version));
+      return;
+    }
+    default:
+      throw new StarError(`"windows ${sub ?? ""}" no existe. Usa sign, manifest o installer-name.`);
   }
 }
 
@@ -742,6 +825,11 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
   const notesFile = takeOption(args, "--notes-file");
   const platforms = takeOption(args, "--platforms");
   const importFrom = takeOption(args, "--import");
+  const target = takeOption(args, "--target");
+  const installerOption = takeOption(args, "--installer");
+  const tagOption = takeOption(args, "--tag");
+  const repoOption = takeOption(args, "--repo");
+  const outOption = takeOption(args, "--out");
   const name = takeOption(args, "--name");
   const branchOption = takeOption(args, "--branch");
   const author = takeOption(args, "--author");
@@ -785,12 +873,20 @@ export async function main(argv: string[], root = process.cwd()): Promise<void> 
     case "init":
       if (sub === "hooks") return initHooks(root, yes);
       if (sub === "changelog") return initChangelog(root);
-      if (sub === "updater") return initUpdater(root, yes, importFrom);
+      if (sub === "updater") return initUpdater(root, yes, importFrom, target);
       if (sub === "relay") return initRelay(root, name);
       if (sub === "github") return initGithub(root, yes);
       throw new StarError(
         `"init ${sub ?? ""}" no existe. Usa init hooks, init changelog, init updater, init relay o init github.`,
       );
+    case "windows":
+      return windowsCommand(root, sub, args.slice(2), {
+        installer: installerOption,
+        tag: tagOption,
+        repo: repoOption,
+        notesFile,
+        out: outOption,
+      });
     case "hook":
       return hook(root, sub, arg);
     case "lint":
