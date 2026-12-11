@@ -6,6 +6,14 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- star ve las apps de Rust sin Tauri: la versión de `[workspace.package]` (o la
+  de `[package]`) en el `Cargo.toml` raíz, y en `Cargo.lock` la de cada crate
+  que la hereda. `src-tauri` también puede usar `version.workspace = true`.
+- Si tu app ya tenía un `Cargo.toml` en la raíz, ahora su versión tiene que
+  coincidir con la de `package.json`.
+
 ### Corregido
 
 - `star pr merge` y `star release` ya no fallan al ponerte al día cuando la rama
