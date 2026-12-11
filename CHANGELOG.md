@@ -6,6 +6,8 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+> Apps nativas en Rust: target windows, star-client y llave del updater.
+
 ### Corregido
 
 - `star-client`: el primer pedido https hacía panic porque `ureq` pedía rustls y el crate trae
