@@ -242,7 +242,16 @@ export function gitIn(cwd: string): Git {
 
     switchCreate: (name) => must(["switch", "-c", name]),
     switchTo: (name) => must(["switch", name]),
-    pullFastForward: () => must(["pull", "--ff-only", "--quiet"]),
+    pullFastForward() {
+      // Una rama local sin upstream hace fallar el pull. Pasa con `main` o la
+      // base creadas antes de que existiera el remoto: se le pone el de origin.
+      const name = run(["branch", "--show-current"]).out;
+      if (name && run(["config", "--get", `branch.${name}.merge`]).status !== 0) {
+        must(["fetch", "--quiet", "origin", name]);
+        must(["branch", "--quiet", `--set-upstream-to=origin/${name}`, name]);
+      }
+      must(["pull", "--ff-only", "--quiet"]);
+    },
     add: (paths) => must(["add", "--", ...paths]),
     commit: (message) => must(["commit", "--quiet", "-m", message]),
     push: (args) => must(["push", "--quiet", ...args]),
