@@ -50,6 +50,17 @@ test("every kind has its labels", () => {
   expect(labelsFor("other")).toEqual(["feedback"]);
 });
 
+test("a component id becomes one more label, and only a short slug is accepted", () => {
+  expect(labelsFor("crash", "dock")).toEqual(["crash", "component:dock"]);
+  const parsed = parseReport({ ...valid, component: "dock" });
+  expect("report" in parsed && parsed.report.component).toBe("dock");
+  for (const bad of ["Dock", "../x", "a b", "", "x".repeat(33), 7]) {
+    expect(parseReport({ ...valid, component: bad })).toEqual({ error: "bad_component" });
+  }
+  const { component: _, ...plain } = { ...valid, component: undefined };
+  expect(parseReport(plain)).toMatchObject({ report: { component: undefined } });
+});
+
 test("the issue body says it came through the relay, and carries the signature", () => {
   const parsed = parseReport(valid);
   if (!("report" in parsed)) throw new Error("expected a report");

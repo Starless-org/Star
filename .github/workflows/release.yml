@@ -23,6 +23,9 @@ jobs:
       # El kit no se tiene instalado a sí mismo: `bunx star` buscaría en npm un
       # paquete ajeno con ese nombre.
       star: bun src/cli.ts
+      # La puerta incluye cargo (star-client), que se prueba en Windows.
+      runs-on: windows-latest
+      rust: true
 
   release:
     needs: verify
