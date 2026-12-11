@@ -6,6 +6,8 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.12.0] - 2026-12-11
+
 > Apps nativas en Rust: target windows, star-client y llave del updater.
 
 ### Corregido
