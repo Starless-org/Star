@@ -34,8 +34,9 @@ instalada (`node_modules/vite-plus/docs`) antes de diseñar sobre ella.
 
 ```bash
 bun install             # nunca npm ni `vp install`
-bun run check           # vp check: formato, lint y tipos. La puerta de cada cambio
+bun run check           # vp check: formato, lint y tipos
 bun run test            # vp test run
+cargo test --workspace  # star-client (también `cargo fmt --all --check` y clippy)
 bun run star -- version # el CLI desde el código
 ```
 
@@ -69,6 +70,8 @@ src/manifests/          un adaptador por formato, sobre texto: read y write sin 
 src/changelog.ts        la sección de una versión, escrita una sola vez
 src/json-text.ts        ubicar una clave de primer nivel en un JSON sin reformatearlo
 docs/site/              las guías y fichas que publica la web de star (decisión 28)
+crates/star-client/     el cliente en Rust de las apps nativas (decisión 33): actualizar, canales,
+                        feedback, crashes y control firmado. Lleva la versión de star
 templates/relay/        el Worker que recibe los reportes de las apps
 templates/github/       el workflow del título y la plantilla de PR que escribe init github
 .github/workflows/      verify.yml, web-release.yml y tauri-release.yml son reutilizables;

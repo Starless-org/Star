@@ -6,6 +6,31 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.12.0] - 2026-12-11
+
+> Apps nativas en Rust: target windows, star-client y llave del updater.
+
+### Corregido
+
+- `star-client`: el primer pedido https hacía panic porque `ureq` pedía rustls y el crate trae
+  `native-tls`. Ahora usa SChannel de Windows, con una prueba contra la red real (`--ignored`).
+
+### Agregado
+
+- `star-client` (`crates/star-client`): el cliente en Rust, sin Tauri ni interfaz, de las
+  apps nativas. Revisa `latest.json` en el canal estable o beta, baja el instalador y verifica su
+  firma antes de escribirlo, lee el archivo de control firmado (versión mínima, componentes
+  apagados a distancia, avisos) y arma el feedback y los crashes para el relay, sin nombre ni
+  rutas de usuario. Lleva la versión de star.
+- El target `windows` para apps nativas en Rust, sin Tauri: el workflow `windows-release.yml`
+  (compila con el comando de la app, firma el instalador que le señales y sube a la release en
+  borrador el instalador, su `.sig` y un `latest.json` con el formato de Tauri, que
+  `star release check` revisa sin cambios) y `star windows sign`, `manifest` e `installer-name`.
+- `star init updater --target windows`: la misma llave y los mismos secretos, con la pública en el
+  archivo de `"star": { "windows": { "pubkey": … } }` en vez de `tauri.conf.json`.
+- Guía de la web para una [app nativa en Rust](docs/site/app-nativa-en-rust.md).
+- El relay acepta `component` en un reporte y lo etiqueta como `component:<id>`.
+
 ## [0.11.0] - 2026-12-11
 
 > star ahora versiona apps de Rust sin Tauri

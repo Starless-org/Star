@@ -36,9 +36,15 @@ export type Config = {
    * empiezan con su resumen de una línea. Sólo avisan: nunca frenan.
    */
   changelogSummary: boolean;
+  /**
+   * Una app nativa con el target `windows` (decisión 33): dónde se escribe la llave
+   * pública del updater y con qué nombre se guarda su respaldo. `null` si no lo es.
+   */
+  windows: { identifier: string; pubkey: string } | null;
 };
 
 type PackageJson = {
+  name?: string;
   star?: {
     base?: unknown;
     gate?: unknown;
@@ -48,6 +54,7 @@ type PackageJson = {
     ignoreChecks?: unknown;
     releaseOnly?: unknown;
     changelogSummary?: unknown;
+    windows?: { identifier?: unknown; pubkey?: unknown };
   };
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -125,6 +132,26 @@ export function readConfig(root: string): Config {
     throw new StarError('"star.changelogSummary" en package.json tiene que ser true o false.');
   }
 
+  let windows: Config["windows"] = null;
+  if (star.windows !== undefined) {
+    const { identifier, pubkey } = star.windows;
+    if (typeof pubkey !== "string" || pubkey === "" || /^([a-zA-Z]:|[\\/])/.test(pubkey)) {
+      throw new StarError(
+        '"star.windows.pubkey" en package.json tiene que ser la ruta, desde la raíz, del archivo de la llave pública.',
+      );
+    }
+    if (identifier !== undefined && (typeof identifier !== "string" || identifier === "")) {
+      throw new StarError('"star.windows.identifier" en package.json tiene que ser un nombre.');
+    }
+    const fallback = (pkg.name ?? "").replace(/^@[^/]+\//, "");
+    if (identifier === undefined && fallback === "") {
+      throw new StarError(
+        'el respaldo de la llave necesita un nombre: pon "name" en package.json o "star.windows.identifier".',
+      );
+    }
+    windows = { identifier: (identifier as string | undefined) ?? fallback, pubkey };
+  }
+
   return {
     base: star.base ?? "develop",
     gate,
@@ -134,5 +161,6 @@ export function readConfig(root: string): Config {
     ignoreChecks: (star.ignoreChecks as string[] | undefined) ?? [],
     releaseOnly: (star.releaseOnly as string[] | undefined) ?? [],
     changelogSummary: star.changelogSummary ?? false,
+    windows,
   };
 }

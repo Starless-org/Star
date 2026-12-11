@@ -109,7 +109,7 @@ async function file(env: Env, report: Report): Promise<Response> {
   const payload = {
     title: report.title,
     body: issueBody(report, env.APP),
-    labels: labelsFor(report.kind),
+    labels: labelsFor(report.kind, report.component),
   };
   let created = await github(env, "POST", "/issues", payload);
   // A label the repository does not have is a 422, and that would lose the

@@ -3,7 +3,8 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   fmt: {
     printWidth: 100,
-    ignorePatterns: ["CHANGELOG.md"],
+    // Las fixtures de star-client están firmadas: un reformateo rompería la firma.
+    ignorePatterns: ["CHANGELOG.md", "crates/**/tests/fixtures/**", "target/**"],
   },
   lint: {
     // Los tests de las plantillas son de `bun test` y se copian a la app, cuyo

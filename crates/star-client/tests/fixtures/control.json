@@ -1,0 +1,1 @@
+{"schema":1,"serial":7,"min_version":"0.3.0","disabled":[{"id":"dock","below":"0.4.1","reason":"The dock froze on some monitors."}],"notices":[{"id":"n1","text":"Update soon.","severity":"warning"}]}

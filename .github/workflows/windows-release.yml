@@ -1,0 +1,242 @@
+name: windows-release
+
+# Reutilizable: la release en borrador de una app nativa de Windows (Rust, sin Tauri). Va después
+# de verify.yml (decisión 33):
+#
+#   jobs:
+#     verify:
+#       uses: Starless-org/Star/.github/workflows/verify.yml@v0.12.0
+#       with:
+#         runs-on: windows-latest
+#         rust: true
+#     release:
+#       needs: verify
+#       permissions:
+#         contents: write
+#       uses: Starless-org/Star/.github/workflows/windows-release.yml@v0.12.0
+#       with:
+#         version: ${{ needs.verify.outputs.version }}
+#         installer: target/release/star-wind.exe
+#         installer-name: StarWind-{version}-x64-setup.exe
+#         publish: ${{ needs.verify.outputs.publish }}
+#       secrets:
+#         TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+#         TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+#
+# No compila por ti ni arma el instalador: corre el comando de la app (`build-command`) y firma el
+# archivo que le señales (`installer`). Si es un MSI, un NSIS o el propio ejecutable de la app, le
+# da igual. La firma es minisign, con la CLI de firma de Tauri (`@tauri-apps/cli` como
+# devDependency de la app: sólo firma, no hace falta un proyecto Tauri), y `latest.json` sale con
+# el formato de tauri-action: `star release check` lo revisa sin cambios.
+#
+# La lógica está en `star windows …`, no acá.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: La versión, sin la v. Sale de verify.yml.
+        type: string
+        required: true
+      installer:
+        description: La ruta, desde la raíz del repo, del archivo que se firma y se publica.
+        type: string
+        required: true
+      installer-name:
+        description: Cómo se llama el instalador en la release. {version} se reemplaza.
+        type: string
+        default: setup-{version}-x64.exe
+      build-command:
+        description: Lo que compila y deja el instalador en `installer`.
+        type: string
+        default: cargo build --release --workspace
+      control-file:
+        description: Un archivo de control (control.json) que se firma y se publica junto a latest.json. Vacío, ninguno.
+        type: string
+        default: ""
+      title:
+        description: El título de la release. Vacío, la versión.
+        type: string
+        default: ""
+      build-env:
+        description: Variables para la build, una por línea (CLAVE=valor). No van secretos acá.
+        type: string
+        default: ""
+      star:
+        description: Cómo llamar a star. Sólo el propio kit lo cambia.
+        type: string
+        default: bunx star
+      publish:
+        description: '"true" publica la release si latest.json pasa la revisión. Sale de verify.yml (autoMerge); si no, queda en borrador.'
+        type: string
+        default: "false"
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        description: La llave privada del updater (`star init updater --target windows`). Sin ella, no hay firma que la app acepte.
+        required: true
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: false
+    outputs:
+      release-url:
+        description: La página de la release en borrador.
+        value: ${{ jobs.build.outputs.url }}
+
+jobs:
+  build:
+    name: Compilar, firmar y subir
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    outputs:
+      url: ${{ steps.release.outputs.url }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+
+      - run: bun install --frozen-lockfile
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+
+      # Una corrida repetida encuentra su propio borrador y lo reusa. Una release ya publicada no se
+      # toca: se saca una versión nueva.
+      - name: Release en borrador
+        id: release
+        env:
+          TITLE: ${{ inputs.title || inputs.version }}
+          # Una versión con sufijo (0.7.0-beta.1) es una prerelease: GitHub no la devuelve en
+          # `releases/latest`, que es lo que lee el canal estable.
+          PRERELEASE: ${{ contains(inputs.version, '-') }}
+        run: |
+          if gh release view "$TAG" --json isDraft --jq .isDraft > draft.txt 2>/dev/null; then
+            [ "$(cat draft.txt)" = "true" ] || {
+              echo "::error::La release $TAG ya está publicada. Saca una versión nueva."
+              exit 1
+            }
+            echo "La release $TAG ya existe en borrador: se reusa."
+          else
+            flags="--draft --verify-tag"
+            [ "$PRERELEASE" = "true" ] && flags="$flags --prerelease"
+            # shellcheck disable=SC2086
+            gh release create "$TAG" $flags --title "$TITLE" --notes-file release-notes.md
+          fi
+          echo "url=$(gh release view "$TAG" --json url --jq .url)" >> "$GITHUB_OUTPUT"
+
+      # Un `if` y no `[ -n "$line" ] && …`: un `build-env` terminado en una línea vacía hace que el
+      # `&&` devuelva 1 y el paso falle antes de compilar (corre con `-e`).
+      - name: Variables de la build
+        env:
+          BUILD_ENV: ${{ inputs.build-env }}
+        run: |
+          printf '%s\n' "$BUILD_ENV" | while IFS= read -r line; do
+            if [ -n "$line" ]; then printf '%s\n' "$line" >> "$GITHUB_ENV"; fi
+          done
+
+      - name: Compilar
+        env:
+          BUILD_COMMAND: ${{ inputs.build-command }}
+        run: eval "$BUILD_COMMAND"
+
+      - name: Dejar el instalador con su nombre
+        id: stage
+        env:
+          INSTALLER: ${{ inputs.installer }}
+          PATTERN: ${{ inputs.installer-name }}
+          VERSION: ${{ inputs.version }}
+          STAR: ${{ inputs.star }}
+        run: |
+          [ -f "$INSTALLER" ] || {
+            echo "::error::La build no dejó el instalador en $INSTALLER."
+            exit 1
+          }
+          name="$($STAR windows installer-name "$PATTERN" "$VERSION")"
+          mkdir -p dist
+          cp "$INSTALLER" "dist/$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Control
+        if: inputs.control-file != ''
+        env:
+          CONTROL: ${{ inputs.control-file }}
+        run: |
+          [ -f "$CONTROL" ] || {
+            echo "::error::No existe el archivo de control $CONTROL."
+            exit 1
+          }
+          cp "$CONTROL" dist/control.json
+
+      - name: Firmar
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          STAR: ${{ inputs.star }}
+          NAME: ${{ steps.stage.outputs.name }}
+          CONTROL: ${{ inputs.control-file }}
+        run: |
+          files="dist/$NAME"
+          [ -n "$CONTROL" ] && files="$files dist/control.json"
+          # shellcheck disable=SC2086
+          $STAR windows sign $files
+
+      - name: latest.json
+        env:
+          STAR: ${{ inputs.star }}
+          NAME: ${{ steps.stage.outputs.name }}
+        run: |
+          $STAR windows manifest \
+            --tag "$TAG" --repo "$GH_REPO" \
+            --installer "dist/$NAME" \
+            --notes-file release-notes.md \
+            --out dist/latest.json
+
+      - name: Subir a la release
+        run: gh release upload "$TAG" dist/* --clobber
+
+  check:
+    name: Revisar latest.json
+    needs: build
+    runs-on: ubuntu-latest
+    # `write` aunque sólo lee: con `read`, GitHub no le muestra al token las releases en borrador.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - run: ${{ inputs.star }} release check "$GITHUB_REF_NAME" --platforms windows
+
+      # Con autoMerge se publica sola: es cuando las apps instaladas la ven. Sin autoMerge queda en
+      # borrador, y se publica a mano.
+      - name: Publicar la release
+        if: inputs.publish == 'true'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release edit "$TAG" --draft=false
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "false" ] || {
+            echo "::error::La release $TAG sigue en borrador."
+            exit 1
+          }
+          echo "Release $TAG publicada."

@@ -1,6 +1,6 @@
 {
   "name": "@starless/star",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Kit de releases para apps con Vite: SaaS web y escritorio con Tauri 2",
   "license": "MIT",
   "author": "Bairon Villar",
@@ -37,6 +37,13 @@
   },
   "packageManager": "bun@1.3.14",
   "star": {
+    "gate": [
+      "vp check",
+      "vp test run",
+      "cargo fmt --all --check",
+      "cargo clippy --workspace --all-targets -- -D warnings",
+      "cargo test --workspace"
+    ],
     "autoMerge": true,
     "changelogSummary": true
   }

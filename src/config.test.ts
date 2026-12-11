@@ -27,6 +27,7 @@ describe("readConfig", () => {
       ignoreChecks: [],
       releaseOnly: [],
       changelogSummary: false,
+      windows: null,
     });
   });
 
@@ -44,6 +45,7 @@ describe("readConfig", () => {
       ignoreChecks: [],
       releaseOnly: [],
       changelogSummary: false,
+      windows: null,
     });
     expect(readConfig(withPackage({ star: { gate: ["biome check", "bun test"] } })).gate).toEqual([
       "biome check",
@@ -89,5 +91,29 @@ describe("readConfig", () => {
   it("rechaza una configuración con otra forma", () => {
     expect(() => readConfig(withPackage({ star: { gate: 1 } }))).toThrow(StarError);
     expect(() => readConfig(withPackage({ star: { base: ["x"] } }))).toThrow(StarError);
+  });
+
+  it("lee el target windows: la ruta de la pública y el nombre del respaldo", () => {
+    const root = withPackage({
+      name: "@starless/star-wind",
+      star: { windows: { pubkey: "crates/sw-app/updater.pub" } },
+    });
+    expect(readConfig(root).windows).toEqual({
+      identifier: "star-wind",
+      pubkey: "crates/sw-app/updater.pub",
+    });
+    const named = withPackage({
+      star: { windows: { pubkey: "k.pub", identifier: "mi-app" } },
+    });
+    expect(readConfig(named).windows?.identifier).toBe("mi-app");
+  });
+
+  it("rechaza un target windows mal escrito", () => {
+    for (const windows of [{}, { pubkey: "" }, { pubkey: "C:\\k.pub" }, { pubkey: "/k.pub" }]) {
+      expect(() => readConfig(withPackage({ name: "x", star: { windows } }))).toThrow(StarError);
+    }
+    expect(() => readConfig(withPackage({ star: { windows: { pubkey: "k.pub" } } }))).toThrow(
+      /nombre/,
+    );
   });
 });

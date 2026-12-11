@@ -7,3 +7,6 @@ dist/
 # Llaves del updater: nunca entran al repo.
 .secrets/
 *.key
+
+# Rust (crates/star-client)
+/target/
