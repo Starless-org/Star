@@ -1,6 +1,6 @@
 {
   "name": "@starless/star",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "Kit de releases para apps con Vite: SaaS web y escritorio con Tauri 2",
   "license": "MIT",
   "author": "Bairon Villar",
