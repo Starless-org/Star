@@ -64,14 +64,39 @@ que el kit cobre todos esos chequeos sin que cada app los copie.
 - Plantilla del relay (Cloudflare Worker) que convierte crashes y feedback en
   issues de GitHub, desplegado en la cuenta de cada app.
 
+### Target `windows` (app nativa en Rust, sin Tauri)
+
+Lo pidió Star Wind, una app nativa que no es ni `web` ni `tauri` (decisión 33).
+Se arma sobre lo que ya hay, sin reemplazar nada de lo anterior.
+
+- Workflow reutilizable `windows-release.yml`: compila con el comando de la app,
+  firma el instalador que la app señale y sube a la release en borrador el
+  instalador, su `.sig` y un `latest.json` **con el mismo formato que el de
+  Tauri**, así `star release check` sirve sin tocarlo. La firma es minisign, con
+  la CLI de firma de Tauri y la misma llave del updater: no se escribe un
+  firmador nuevo.
+- `star init updater --target windows`: la misma llave y los mismos secretos,
+  pero la llave pública se escribe en el archivo que indique la app, no en
+  `tauri.conf.json`.
+- Crate **`star-client`** (Rust, sin Tauri ni interfaz): revisa `latest.json` en
+  el canal elegido (estable o beta), verifica la firma, descarga y lanza el
+  instalador en silencio, entrega "qué hay de nuevo" desde las notas, y arma el
+  feedback y los crashes (con el `id` del componente que falló) para el relay.
+  Vive en este repo, en `crates/star-client`, y lleva la versión de star. La red
+  y el lanzamiento del instalador entran por traits: el crate se prueba sin red.
+- **Archivo de control firmado** (`control.json` y su firma, junto a
+  `latest.json`): versión mínima soportada, componentes desactivados a distancia
+  y avisos. Sólo puede apagar o pedir actualizar; sin firma válida se ignora.
+- Qué instalador arma la app (MSI, NSIS o uno propio) es de la app: el kit sólo
+  pide un archivo y lo firma.
+
 ### Más adelante
 
-- Plugin de Tauri (crate + paquete npm): revisar actualizaciones, mostrar "qué
-  hay de nuevo" desde el changelog y enviar crashes y feedback al relay.
+- Plugin de Tauri (npm): lo mismo que `star-client`, para las apps Tauri.
 
 ## Qué no entra
 
-- **Compilar.** Eso lo hacen `tauri-action`, `vp build`, Docker.
+- **Compilar.** Eso lo hacen `tauri-action`, `vp build`, Docker, `cargo`.
 - **Reemplazar el updater de Tauri** o generar `latest.json` a mano:
   `tauri-action` ya lo hace.
 - **macOS** (firma y notarización) en la primera versión.

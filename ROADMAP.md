@@ -48,8 +48,10 @@ actualiza `star release finish` (decisiones 19 y 20).
 
 ## Fase 3
 
-10. **Plugin de Tauri** (crate + paquete npm): actualizaciones, "qué hay de
-    nuevo", crashes y feedback.
+10. 🔶 **Apps nativas en Rust** (decisión 33), consumido por Star Wind: target
+    `windows`, `star init updater --target windows` y el crate `star-client`
+    (actualizaciones con canales, "qué hay de nuevo", feedback, crashes y control
+    firmado). El plugin de Tauri equivalente sigue pendiente.
 11. **macOS:** firma y notarización.
 12. 🔶 **Publicar** en npm. Hecho: `@starless/star` desde la 0.10.0, publicado a
     mano. Falta: `vp pack`, para que corra también con Node.
