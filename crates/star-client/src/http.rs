@@ -3,7 +3,10 @@
 
 use std::{io::Read, time::Duration};
 
-use ureq::Agent;
+use ureq::{
+    Agent,
+    tls::{TlsConfig, TlsProvider},
+};
 
 use crate::{Error, Transport};
 
@@ -16,6 +19,13 @@ impl Ureq {
     pub fn new(user_agent: &str) -> Ureq {
         let agent: Agent = Agent::config_builder()
             .user_agent(user_agent)
+            // `ureq` usa rustls por defecto; acá está activa `native-tls` (SChannel en Windows) y,
+            // sin pedirla, el primer https hace panic.
+            .tls_config(
+                TlsConfig::builder()
+                    .provider(TlsProvider::NativeTls)
+                    .build(),
+            )
             .timeout_global(Some(Duration::from_secs(300)))
             .timeout_connect(Some(Duration::from_secs(15)))
             // Un 404 o un 429 se mira acá, no como un error de transporte.
@@ -66,5 +76,23 @@ impl Transport for Ureq {
             .body_mut()
             .read_to_string()
             .map_err(|e| Error::Network(e.to_string()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Con red de verdad: `cargo test -p star-client -- --ignored`. Un https tiene que contestar
+    /// (404 incluido) y no hacer panic por el proveedor de TLS.
+    #[test]
+    #[ignore = "usa la red"]
+    fn https_works_with_the_native_tls_provider() {
+        let result =
+            Ureq::new("star-client-test").get("https://github.com/Starless-org/Star", 1 << 20);
+        assert!(
+            result.is_ok() || matches!(result, Err(Error::Status(_))),
+            "{result:?}"
+        );
     }
 }
