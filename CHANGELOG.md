@@ -6,6 +6,11 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- `star-client`: el primer pedido https hacía panic porque `ureq` pedía rustls y el crate trae
+  `native-tls`. Ahora usa SChannel de Windows, con una prueba contra la red real (`--ignored`).
+
 ### Agregado
 
 - `star-client` (`crates/star-client`): el cliente en Rust, sin Tauri ni interfaz, de las
