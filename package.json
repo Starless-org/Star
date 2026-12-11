@@ -37,6 +37,13 @@
   },
   "packageManager": "bun@1.3.14",
   "star": {
+    "gate": [
+      "vp check",
+      "vp test run",
+      "cargo fmt --all --check",
+      "cargo clippy --workspace --all-targets -- -D warnings",
+      "cargo test --workspace"
+    ],
     "autoMerge": true,
     "changelogSummary": true
   }

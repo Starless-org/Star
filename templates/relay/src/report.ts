@@ -15,6 +15,11 @@ export type Report = {
   version: string;
   /** Present only on a crash with a panic: the same panic gives the same value. */
   signature?: string;
+  /**
+   * The id of the part of the app the report is about (`dock`, `files`…), for an app made of
+   * components. It becomes a `component:<id>` label, so the tracker can be filtered by it.
+   */
+  component?: string;
 };
 
 /** GitHub refuses an issue body over 65 536 characters; the app already cuts at 60 000. */
@@ -22,6 +27,8 @@ export const BODY_LIMIT = 62_000;
 export const TITLE_LIMIT = 200;
 const VERSION_LIMIT = 80;
 const KINDS: readonly Kind[] = ["crash", "bug", "idea", "other"];
+/** A component id is a short slug. Anything else would end up as a label name, so it is refused. */
+const COMPONENT_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 
 /**
  * Read a request body into a report, or say why it is not one.
@@ -58,21 +65,32 @@ export function parseReport(input: unknown): { report: Report } | { error: strin
     signature = raw.signature;
   }
 
-  return { report: { kind: kind as Kind, title, body, version, signature } };
+  let component: string | undefined;
+  if (raw.component !== undefined && raw.component !== null) {
+    if (typeof raw.component !== "string" || !COMPONENT_PATTERN.test(raw.component)) {
+      return { error: "bad_component" };
+    }
+    component = raw.component;
+  }
+
+  return { report: { kind: kind as Kind, title, body, version, signature, component } };
 }
 
 /** The labels an issue gets. `feedback` groups everything a person wrote. */
-export function labelsFor(kind: Kind): string[] {
-  switch (kind) {
-    case "crash":
-      return ["crash"];
-    case "bug":
-      return ["feedback", "bug"];
-    case "idea":
-      return ["feedback", "idea"];
-    case "other":
-      return ["feedback"];
-  }
+export function labelsFor(kind: Kind, component?: string): string[] {
+  const labels = (() => {
+    switch (kind) {
+      case "crash":
+        return ["crash"];
+      case "bug":
+        return ["feedback", "bug"];
+      case "idea":
+        return ["feedback", "idea"];
+      case "other":
+        return ["feedback"];
+    }
+  })();
+  return component ? [...labels, `component:${component}`] : labels;
 }
 
 /**

@@ -6,6 +6,15 @@ siguen [SemVer](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- `star-client` (`crates/star-client`): el cliente en Rust, sin Tauri ni interfaz, de las
+  apps nativas. Revisa `latest.json` en el canal estable o beta, baja el instalador y verifica su
+  firma antes de escribirlo, lee el archivo de control firmado (versión mínima, componentes
+  apagados a distancia, avisos) y arma el feedback y los crashes para el relay, sin nombre ni
+  rutas de usuario. Lleva la versión de star.
+- El relay acepta `component` en un reporte y lo etiqueta como `component:<id>`.
+
 ## [0.11.0] - 2026-12-11
 
 > star ahora versiona apps de Rust sin Tauri
